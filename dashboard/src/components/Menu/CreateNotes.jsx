@@ -1,199 +1,362 @@
-import React, { useState } from "react";
-import { Calendar, FileText, Send, FileUp } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { FileText, Send, Loader2, ExternalLink, RefreshCw } from "lucide-react";
 import axios from "axios";
+import { API_BASE_URL, BRANCH_CODES } from "../../lib/constants";
+import { FileUploadZone, UploadProgressBar } from "../ui/FileUploadZone";
+import {
+  PageTransition,
+  StatusBanner,
+  EmptyState,
+} from "../ui/MotionPrimitives";
+
 const CreateNotes = () => {
   const [notes, setNotes] = useState({
     title: "",
     semester: "",
     branch: "",
     subject: "",
+    unit: "",
     pdf: null,
-    unit:"",
   });
- const branches = [
-    { code: "CSE", name: "COMPUTER SCIENCE ENGINEERING" },
-    { code: "ECE", name: "ELECTRONIC AND COMMUNICATION ENGINEERING" },
-    { code: "EEE", name: "ELECTRICAL  ENGINEERING" },
-    { code: "ME", name: "MECHANICAL ENGINEERING" },
-    { code: "CE", name: "CIVIL ENGINEERING" },
-  ];
+  const [fileError, setFileError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(null);
+  const [status, setStatus] = useState(null);
+
+  const [filterBranch, setFilterBranch] = useState("CSE");
+  const [filterSem, setFilterSem] = useState("1");
+  const [rows, setRows] = useState([]);
+  const [loadingList, setLoadingList] = useState(false);
+
+  const fetchNotes = async (branch, sem) => {
+    setLoadingList(true);
+    try {
+      const res = await axios.get(`${API_BASE_URL}/notes/${branch}/${sem}`);
+      setRows(Array.isArray(res.data) ? res.data : []);
+    } catch {
+      setRows([]);
+    } finally {
+      setLoadingList(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchNotes(filterBranch, filterSem);
+  }, [filterBranch, filterSem]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setNotes({ ...notes, [name]: value });
+    setNotes((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file && file.type !== "application/pdf") {
-      alert("Please upload a valid PDF file 📄");
+  const handleFileSelect = (file) => {
+    if (file.type !== "application/pdf") {
+      setFileError("Please upload a valid PDF file.");
       return;
     }
-    setNotes({ ...notes, pdf: file });
+    setFileError("");
+    setNotes((prev) => ({ ...prev, pdf: file }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!notes.pdf) {
-      alert("Please upload a PDF file before submitting.");
+      setFileError("Please attach a PDF file before submitting.");
       return;
     }
 
     const formData = new FormData();
     formData.append("title", notes.title);
-    formData.append("subject", notes.subject); // ✅ FIX
+    formData.append("subject", notes.subject);
     formData.append("semester", notes.semester);
     formData.append("branch", notes.branch);
-    formData.append("pdf", notes.pdf);
     formData.append("unit", notes.unit);
+    formData.append("pdf", notes.pdf);
+
+    setSubmitting(true);
+    setStatus(null);
+    setUploadProgress(0);
 
     try {
-      await axios.post("http://localhost:3000/notes", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
+      await axios.post(`${API_BASE_URL}/notes`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+        onUploadProgress: (evt) => {
+          if (evt.total) {
+            setUploadProgress(Math.round((evt.loaded * 100) / evt.total));
+          }
         },
       });
-
-      alert("✅ Notes created successfully with PDF!");
-
+      setStatus({ type: "success", message: "Notes uploaded successfully." });
+      const b = notes.branch;
+      const s = notes.semester;
       setNotes({
         title: "",
         semester: "",
         branch: "",
         subject: "",
+        unit: "",
         pdf: null,
-        unit:"",
       });
-      document.getElementById("pdfInput").value = "";
+      if (b && s) {
+        setFilterBranch(b);
+        setFilterSem(String(s));
+        fetchNotes(b, s);
+      }
     } catch (err) {
-      console.error(err.response?.data || err.message);
-      alert("❌ Failed to create notes");
+      setStatus({
+        type: "error",
+        message: err.response?.data?.error || "Failed to upload notes.",
+      });
+    } finally {
+      setSubmitting(false);
+      setTimeout(() => setUploadProgress(null), 600);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
-      <div className="bg-white w-full max-w-2xl rounded-2xl shadow-lg p-8">
-        <h2 className="text-2xl font-bold flex items-center gap-2 mb-6">
-          <FileText className="w-6 h-6 text-blue-600" />
-          Create New Notes
+    <PageTransition className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-semibold tracking-[-0.03em] text-neutral-950">
+          Lecture Notes
         </h2>
+        <p className="mt-1 text-sm text-neutral-500">
+          Upload chapter-wise PDF notes and browse by department and semester.
+        </p>
+      </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Notes Title */}
-          <div>
-            <label className="block font-semibold mb-2 text-gray-700">
-              Title
-            </label>
-            <input
-              type="text"
-              name="title"
-              placeholder="Enter notes title"
-              value={notes.title}
-              onChange={handleChange}
-              required
-              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
-            />
-          </div>
+      <StatusBanner status={status} onDismiss={() => setStatus(null)} />
 
-          <div>
-            <label className="block font-semibold mb-2 text-gray-700">
-              Semester
-            </label>
-            <textarea
-              type="number"
-              name="semester"
-              placeholder="Enter Semester detals..."
-              value={notes.semester}
-              onChange={handleChange}
-              required
-              rows="1"
-              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none resize-none"
-            ></textarea>
-          </div>
-
-          {/* branch */}
-          <div>
-            <label className="block font-semibold mb-2 text-gray-700">
-              Branch
-            </label>
-            <select name="branch"
-              value={notes.branch}
-              onChange={handleChange}
-              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
-            >
-              <option value="">Select Branch</option>
-              {branches.map((branch) => (
-                <option key={branch.code} value={branch.code}>
-                  {branch.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Subject */}
-          <div>
-            <label className="block font-semibold mb-2 text-gray-700">
-              Subject
-            </label>
-            <input
-              type="text"
-              name="subject"
-              placeholder="Enter subject"
-              value={notes.subject}
-              onChange={handleChange}
-              required
-              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
-            />
-          </div>
-
+      <div className="grid gap-6 lg:grid-cols-12">
+        <section className="lg:col-span-5 rounded-2xl border border-neutral-200 bg-white p-6">
+          <div className="mb-6 flex items-center gap-2.5 border-b border-neutral-100 pb-4">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-950 text-white">
+              <FileText className="h-4 w-4" strokeWidth={1.75} />
+            </div>
             <div>
-            <label className="block font-semibold mb-2 text-gray-700">
-              Unit
-            </label>
-            <textarea
-              type="number"
-              name="unit"
-              placeholder="Enter Unit details..."
-              value={notes.unit}
-              onChange={handleChange}
-              required
-              rows="1"
-              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none resize-none"
-            ></textarea>
+              <h3 className="text-sm font-semibold text-neutral-950">
+                Upload Notes
+              </h3>
+              <p className="text-xs text-neutral-500">Unit-wise PDF document</p>
+            </div>
           </div>
 
-          {/* PDF Upload */}
-          <div>
-            <label className="block font-semibold mb-2 text-gray-700 flex items-center gap-2">
-              <FileUp className="w-5 h-5 text-blue-600" /> Upload Notes PDF
-            </label>
-            <input
-              id="pdfInput"
-              type="file"
-              accept=".pdf"
-              onChange={handleFileChange}
-              className="w-full p-3 border border-gray-300 rounded-xl bg-gray-50 cursor-pointer focus:ring-2 focus:ring-blue-500"
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-neutral-500">
+                Title
+              </label>
+              <input
+                type="text"
+                name="title"
+                placeholder="e.g. Introduction to Linked Lists"
+                value={notes.title}
+                onChange={handleChange}
+                required
+                className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-3.5 text-sm outline-none focus:border-neutral-950 focus:bg-white"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-neutral-500">
+                Subject
+              </label>
+              <input
+                type="text"
+                name="subject"
+                placeholder="e.g. Data Structures"
+                value={notes.subject}
+                onChange={handleChange}
+                required
+                className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-3.5 text-sm outline-none focus:border-neutral-950 focus:bg-white"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-neutral-500">
+                Branch
+              </label>
+              <select
+                name="branch"
+                value={notes.branch}
+                onChange={handleChange}
+                required
+                className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-3 text-sm outline-none focus:border-neutral-950 focus:bg-white"
+              >
+                <option value="">Select branch...</option>
+                {BRANCH_CODES.map((b) => (
+                  <option key={b.code} value={b.code}>
+                    {b.name} ({b.code})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-neutral-500">
+                  Semester
+                </label>
+                <input
+                  type="number"
+                  name="semester"
+                  placeholder="1 - 6"
+                  min="1"
+                  max="6"
+                  value={notes.semester}
+                  onChange={handleChange}
+                  required
+                  className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-3.5 text-sm outline-none focus:border-neutral-950 focus:bg-white"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-neutral-500">
+                  Unit
+                </label>
+                <input
+                  type="number"
+                  name="unit"
+                  placeholder="e.g. 1"
+                  min="1"
+                  value={notes.unit}
+                  onChange={handleChange}
+                  required
+                  className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-3.5 text-sm outline-none focus:border-neutral-950 focus:bg-white"
+                />
+              </div>
+            </div>
+
+            <FileUploadZone
+              id="notesPdfInput"
+              accept=".pdf,application/pdf"
+              file={notes.pdf}
+              onFileSelect={handleFileSelect}
+              onClear={() => setNotes((prev) => ({ ...prev, pdf: null }))}
+              label="Notes PDF"
+              hint="Drag & drop a PDF file or click to browse"
+              error={fileError}
             />
-            {notes.pdf && (
-              <p className="mt-2 text-sm text-green-600">
-                Uploaded: {notes.pdf.name}
+
+            <UploadProgressBar progress={uploadProgress} label="Uploading notes PDF..." />
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-neutral-950 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-60"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Uploading...
+                </>
+              ) : (
+                <>
+                  <Send className="h-4 w-4" />
+                  Create Notes
+                </>
+              )}
+            </button>
+          </form>
+        </section>
+
+        {/* Browser */}
+        <section className="lg:col-span-7 flex flex-col rounded-2xl border border-neutral-200 bg-white overflow-hidden">
+          <div className="flex flex-col gap-3 border-b border-neutral-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="text-sm font-semibold text-neutral-950">
+                Uploaded Notes
+              </h3>
+              <p className="text-xs text-neutral-500">
+                {filterBranch} · Semester {filterSem}
               </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <select
+                value={filterBranch}
+                onChange={(e) => setFilterBranch(e.target.value)}
+                className="h-9 rounded-xl border border-neutral-200 bg-neutral-50 px-2.5 text-xs outline-none focus:border-neutral-950"
+              >
+                {BRANCH_CODES.map((b) => (
+                  <option key={b.code} value={b.code}>
+                    {b.code}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={filterSem}
+                onChange={(e) => setFilterSem(e.target.value)}
+                className="h-9 rounded-xl border border-neutral-200 bg-neutral-50 px-2.5 text-xs outline-none focus:border-neutral-950"
+              >
+                {[1, 2, 3, 4, 5, 6].map((s) => (
+                  <option key={s} value={String(s)}>
+                    Sem {s}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => fetchNotes(filterBranch, filterSem)}
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-200 text-neutral-600 hover:border-neutral-950"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${loadingList ? "animate-spin" : ""}`} />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-x-auto">
+            {loadingList ? (
+              <div className="space-y-3 p-5">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="h-12 rounded-xl skeleton-shimmer" />
+                ))}
+              </div>
+            ) : rows.length === 0 ? (
+              <div className="p-6">
+                <EmptyState
+                  icon={FileText}
+                  title="No notes uploaded"
+                  description={`No PDF notes found for ${filterBranch} Semester ${filterSem}.`}
+                />
+              </div>
+            ) : (
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-neutral-100 bg-neutral-50/70 font-mono text-[11px] uppercase tracking-[0.08em] text-neutral-500">
+                    <th className="px-5 py-3 font-medium">Title / Subject</th>
+                    <th className="px-5 py-3 font-medium">Unit</th>
+                    <th className="px-5 py-3 font-medium text-right">PDF</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-neutral-100">
+                  {rows.map((item) => (
+                    <tr key={item.id} className="hover:bg-neutral-50/70">
+                      <td className="px-5 py-3.5">
+                        <p className="font-medium text-neutral-950">{item.title}</p>
+                        <p className="text-xs text-neutral-500">{item.subject}</p>
+                      </td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-neutral-600">
+                        U{item.unit}
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <a
+                          href={`${API_BASE_URL}${item.file_path}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-800 hover:border-neutral-950 hover:bg-neutral-950 hover:text-white"
+                        >
+                          View
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             )}
           </div>
-
-          {/* Submit Button */}
-          <button
-            type="submit"
-            className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700 transition-all duration-300"
-          >
-            <Send className="w-5 h-5" />
-            Create Notes
-          </button>
-        </form>
+        </section>
       </div>
-    </div>
+    </PageTransition>
   );
 };
 

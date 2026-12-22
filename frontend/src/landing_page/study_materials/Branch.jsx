@@ -1,43 +1,38 @@
 import React, { useState } from "react";
-import { useParams } from "react-router-dom";
-import axios from "axios";
 import { Link } from "react-router-dom";
-
-// Make sure you have the CSS imported
-// import "./style2.css";
+import { motion, AnimatePresence } from "motion/react";
+import {
+  ArrowRight,
+  BookOpen,
+  Calendar,
+  ChevronRight,
+  Clock,
+  GitBranch,
+  RotateCcw,
+} from "lucide-react";
+import { BRANCH_CODES } from "../../lib/constants";
+import { EASE_PREMIUM, PageTransition } from "../../components/ui/MotionPrimitives";
 
 function NotesSection() {
   const [formData, setFormData] = useState({
     branch: "",
     semester: "",
   });
-
-  // State to toggle between "Form View" and "Resource View"
   const [showResources, setShowResources] = useState(false);
   const [error, setError] = useState("");
 
-  const branches = [
-    { code: "CSE", name: "COMPUTER SCIENCE ENGINEERING" },
-    { code: "ECE", name: "ELECTRONIC AND COMMUNICATION ENGINEERING" },
-    { code: "EEE", name: "ELECTRICAL  ENGINEERING" },
-    { code: "ME", name: "MECHANICAL ENGINEERING" },
-    { code: "CE", name: "CIVIL ENGINEERING" },
-  ];
-
   const handleChanges = (e) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
-    setError(""); // Clear error on change
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    setError("");
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // specific validation
     if (!formData.branch || !formData.semester) {
-      setError("Please select both Branch and Semester.");
+      setError("Please select both a branch and a semester.");
       return;
     }
-    // If valid, show the resources
     setShowResources(true);
   };
 
@@ -46,180 +41,198 @@ function NotesSection() {
     setFormData({ branch: "", semester: "" });
   };
 
-  return (
-    <div className="container mt-5 mb-5">
-      {/* ---------------- SECTION 1: THE SELECTION FORM ---------------- */}
-      {!showResources ? (
-        <div
-          className="card shadow-lg border-0 rounded-4 mx-auto animate-fade-in"
-          style={{ maxWidth: "450px" }}
-        >
-          <div className="card-body p-4">
-            <div className="text-center mb-4">
-              <span className="bg-light text-primary p-3 rounded-circle d-inline-block mb-3">
-                <i className="fa-solid fa-book-open fs-2"></i>
-              </span>
-              <h2 className="fw-bold text-dark">Study Materials</h2>
-              <p className="text-muted small">
-                Select your course to access Notes & PYQs
-              </p>
-            </div>
+  const selectedBranchObj = BRANCH_CODES.find((b) => b.code === formData.branch);
 
-            <form onSubmit={handleSubmit}>
-              {/* Branch Selection */}
-              <div className="mb-3">
-                <label className="form-label fw-semibold text-secondary">
-                  Select Branch
-                </label>
-                <div className="input-group">
-                  <span className="input-group-text bg-white">
-                    <i className="fa-solid fa-code-branch text-primary"></i>
-                  </span>
+  return (
+    <PageTransition className="min-h-[75vh] bg-white">
+      {/* Header Band */}
+      <div className="border-b border-neutral-200 bg-[#fafafa] bg-grid-light">
+        <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 text-center">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-neutral-500">
+            Academic Archive
+          </p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-neutral-950 sm:text-4xl">
+            Study Materials
+          </h1>
+          <p className="mx-auto mt-2 max-w-lg text-sm text-neutral-600">
+            Choose your engineering department and semester to access unit-wise
+            lecture notes and previous year question papers.
+          </p>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+        <AnimatePresence mode="wait">
+          {!showResources ? (
+            <motion.div
+              key="selector"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.35, ease: EASE_PREMIUM }}
+              className="mx-auto max-w-lg rounded-3xl border border-neutral-200 bg-white p-7 sm:p-9 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.18)]"
+            >
+              <div className="mb-7 flex items-center gap-3.5">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-neutral-950 text-white">
+                  <BookOpen className="h-5 w-5" strokeWidth={1.75} />
+                </div>
+                <div>
+                  <h2 className="text-lg font-semibold tracking-tight text-neutral-950">
+                    Find Your Resources
+                  </h2>
+                  <p className="text-xs text-neutral-500">
+                    Filter by department & semester
+                  </p>
+                </div>
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-5">
+                {/* Branch */}
+                <div className="space-y-1.5">
+                  <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-neutral-500">
+                    <GitBranch className="h-3.5 w-3.5" />
+                    Department / Branch
+                  </label>
                   <select
                     name="branch"
                     value={formData.branch}
                     onChange={handleChanges}
-                    className="form-select border-start-0 ps-0 shadow-none"
+                    className="h-11 w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-3.5 text-sm text-neutral-950 outline-none transition-all focus:border-neutral-950 focus:bg-white focus:ring-2 focus:ring-neutral-950/10"
                   >
-                    <option value="">-- Choose Branch --</option>
-                    {branches.map((b) => (
+                    <option value="">Choose branch...</option>
+                    {BRANCH_CODES.map((b) => (
                       <option key={b.code} value={b.code}>
-                        {b.name}
+                        {b.name} ({b.code})
                       </option>
                     ))}
                   </select>
                 </div>
-              </div>
 
-              {/* Semester Selection */}
-              <div className="mb-4">
-                <label className="form-label fw-semibold text-secondary">
-                  Select Semester
-                </label>
-                <div className="input-group">
-                  <span className="input-group-text bg-white">
-                    <i className="fa-regular fa-calendar text-primary"></i>
-                  </span>
-                  <select
-                    name="semester"
-                    value={formData.semester}
-                    onChange={handleChanges}
-                    className="form-select border-start-0 ps-0 shadow-none"
-                  >
-                    <option value="">-- Choose Semester --</option>
-                    {[1, 2, 3, 4, 5, 6].map((sem) => (
-                      <option key={sem} value={sem}>
-                        Semester {sem}
-                      </option>
-                    ))}
-                  </select>
+                {/* Semester Pills + Select */}
+                <div className="space-y-2">
+                  <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-neutral-500">
+                    <Calendar className="h-3.5 w-3.5" />
+                    Semester
+                  </label>
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                    {[1, 2, 3, 4, 5, 6].map((sem) => {
+                      const active = String(formData.semester) === String(sem);
+                      return (
+                        <button
+                          key={sem}
+                          type="button"
+                          onClick={() => {
+                            setFormData((prev) => ({
+                              ...prev,
+                              semester: String(sem),
+                            }));
+                            setError("");
+                          }}
+                          className={`h-11 rounded-xl border font-mono text-sm font-medium transition-all ${
+                            active
+                              ? "border-neutral-950 bg-neutral-950 text-white shadow-sm"
+                              : "border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400 hover:bg-neutral-50"
+                          }`}
+                        >
+                          S{sem}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
 
-              {error && (
-                <div className="alert alert-danger py-2 text-center small">
-                  {error}
-                </div>
-              )}
+                {error && (
+                  <p className="rounded-xl border border-neutral-900/15 bg-neutral-100 px-3.5 py-2.5 text-center text-xs font-medium text-neutral-900">
+                    {error}
+                  </p>
+                )}
 
-              {/* Submit Button */}
-              <div className="d-grid">
-                <button
+                <motion.button
                   type="submit"
-                  className="btn btn-primary btn-lg rounded-pill shadow-sm"
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.99 }}
+                  className="group flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-neutral-950 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
                 >
-                  Find Resources{" "}
-                  <i className="fa-solid fa-arrow-right ms-2"></i>
+                  Open Resources
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </motion.button>
+              </form>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="results"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.35, ease: EASE_PREMIUM }}
+              className="space-y-8"
+            >
+              <div className="flex flex-col gap-3 border-b border-neutral-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-neutral-700">
+                    {formData.branch} · Semester {formData.semester}
+                  </span>
+                  <h2 className="mt-2 text-2xl font-semibold tracking-tight text-neutral-950">
+                    {selectedBranchObj?.name || formData.branch}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="inline-flex w-fit items-center gap-2 rounded-full border border-neutral-300 bg-white px-4 py-2 text-xs font-medium text-neutral-800 transition-colors hover:border-neutral-950"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Change Selection
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      ) : (
-        /* ---------------- SECTION 2: THE RESOURCE RESULT ---------------- */
-        <div className="animate-fade-in">
-          <div className="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
-            <div>
-              <h3 className="fw-bold m-0">
-                {formData.branch}{" "}
-                <span className="text-muted fw-light">
-                  | Semester {formData.semester}
-                </span>
-              </h3>
-              <small className="text-success fw-bold">Resources Found</small>
-            </div>
-            <button
-              onClick={handleReset}
-              className="btn btn-outline-secondary btn-sm rounded-pill px-3"
-            >
-              <i className="fa-solid fa-rotate-left me-1"></i> Change
-            </button>
-          </div>
 
-          <div className="row g-4">
-            {/* CARD 1: NOTES */}
-            <div className="col-md-6">
-              <div className="card h-100 shadow-sm border-0 resource-card card-notes">
-                <div className="card-body p-4 d-flex align-items-center gap-3">
-                  <div
-                    className="bg-blue-100 text-primary p-3 rounded-3"
-                    style={{ backgroundColor: "#e7f1ff" }}
-                  >
-                    <i className="fa-solid fa-notebook fs-2"></i>
-                  </div>
-                  <div>
-                    <h5 className="fw-bold mb-1">Lecture Notes</h5>
-                    <p className="text-muted small mb-0">
-                      Chapter-wise PDF notes for all subjects.
-                    </p>
-                  </div>
-                  <div className="ms-auto">
-                    <button className="btn btn-sm btn-primary rounded-circle">
-                      <i className="fa-solid fa-chevron-right"></i>
-                    </button>
-                  </div>
-                </div>
-                {/* Clicking this would likely go to /notes/CSE/5 */}
+              <div className="grid gap-5 md:grid-cols-2">
                 <Link
                   to={`/notes/${formData.branch}/${formData.semester}`}
-                  className="stretched-link"
-                ></Link>
-              </div>
-            </div>
-
-            {/* CARD 2: PYQ */}
-            <div className="col-md-6">
-              <div className="card h-100 shadow-sm border-0 resource-card card-pyq">
-                <div className="card-body p-4 d-flex align-items-center gap-3">
-                  <div
-                    className="bg-red-100 text-danger p-3 rounded-3"
-                    style={{ backgroundColor: "#ffe7e7" }}
-                  >
-                    <i className="fa-solid fa-clock-rotate-left fs-2"></i>
+                  className="group flex flex-col justify-between rounded-3xl border border-neutral-200 bg-white p-8 transition-all duration-300 hover:-translate-y-1 hover:border-neutral-950 hover:shadow-[0_18px_40px_-20px_rgba(0,0,0,0.16)]"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-neutral-950 text-white">
+                      <BookOpen className="h-5 w-5" strokeWidth={1.75} />
+                    </div>
+                    <ChevronRight className="h-5 w-5 text-neutral-400 transition-transform group-hover:translate-x-1 group-hover:text-neutral-950" />
                   </div>
-                  <div>
-                    <h5 className="fw-bold mb-1">Previous Year Questions</h5>
-                    <p className="text-muted small mb-0">
-                      Last 5 years question papers.
+                  <div className="mt-8">
+                    <h3 className="text-xl font-semibold tracking-tight text-neutral-950">
+                      Lecture Notes
+                    </h3>
+                    <p className="mt-2 text-sm text-neutral-500">
+                      Unit-wise PDF notes for Semester {formData.semester}{" "}
+                      subjects in {formData.branch}.
                     </p>
                   </div>
-                  <div className="ms-auto">
-                    <button className="btn btn-sm btn-danger rounded-circle">
-                      <i className="fa-solid fa-chevron-right"></i>
-                    </button>
-                  </div>
-                </div>
-                {/* Clicking this would likely go to /pyq/CSE/5 */}
+                </Link>
+
                 <Link
                   to={`/pyq/${formData.branch}/${formData.semester}`}
-                  className="stretched-link"
-                ></Link>
+                  className="group flex flex-col justify-between rounded-3xl border border-neutral-900 bg-neutral-950 p-8 text-white bg-grid-dark transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.3)]"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-neutral-950">
+                      <Clock className="h-5 w-5" strokeWidth={1.75} />
+                    </div>
+                    <ChevronRight className="h-5 w-5 text-neutral-400 transition-transform group-hover:translate-x-1 group-hover:text-white" />
+                  </div>
+                  <div className="mt-8">
+                    <h3 className="text-xl font-semibold tracking-tight">
+                      Previous Year Questions
+                    </h3>
+                    <p className="mt-2 text-sm text-neutral-400">
+                      Archived semester question papers for exam preparation.
+                    </p>
+                  </div>
+                </Link>
               </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </PageTransition>
   );
 }
 

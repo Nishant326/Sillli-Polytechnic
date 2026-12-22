@@ -1,137 +1,225 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { motion } from "motion/react";
+import {
+  Award,
+  Bell,
+  BookOpen,
+  Calendar,
+  GraduationCap,
+  Hash,
+  LogOut,
+  Mail,
+  ArrowUpRight,
+} from "lucide-react";
+import { API_BASE_URL, formatDate } from "../lib/constants";
+import { PageTransition, SkeletonCard } from "../components/ui/MotionPrimitives";
 
 const Profile = () => {
   const [userDetails, setUserDetails] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  // Replace with your actual backend URL
-  const API_URL = "http://localhost:3000/auth/me"; 
-  const LOGOUT_URL = "http://localhost:3000/auth/logout";
-  // 1. Fetch User Data
-  const fetchUserDetails = async () => {
-    try {
-      const response = await axios.get(`${API_URL}`, {
-        withCredentials: true, // IMPORTANT: Sends the session cookie
-      });
-      console.log("Profile response:", response);
-      if (response.status === 200) {
-        setUserDetails(response.data.user);
-      }
-    } catch (err) {
-      console.error("Error fetching profile:", err);
-      toast.error("Session expired. Please login again.");
-      navigate("/login");
-    } finally {
-      setLoading(false);
-    }
-  };
+  useEffect(() => {
+    axios
+      .get(`${API_BASE_URL}/auth/me`, { withCredentials: true })
+      .then((res) => {
+        if (res.status === 200) {
+          setUserDetails(res.data.user);
+        }
+      })
+      .catch(() => {
+        toast.error("Session expired. Please sign in again.");
+        navigate("/login");
+      })
+      .finally(() => setLoading(false));
+  }, [navigate]);
 
-  // 2. Handle Logout
   const handleLogout = async () => {
     try {
-      await axios.post(`${LOGOUT_URL}`, {}, {
-        withCredentials: true,
-      });
-      toast.success("Logged out successfully");
+      await axios.post(
+        `${API_BASE_URL}/auth/logout`,
+        {},
+        { withCredentials: true }
+      );
+      toast.success("Signed out successfully.");
       navigate("/login");
     } catch (err) {
       console.error("Logout error:", err);
-      toast.error("Logout failed");
+      toast.error("Logout failed. Please try again.");
     }
   };
 
-  useEffect(() => {
-    fetchUserDetails();
-  }, []);
-
   if (loading) {
-    return <div className="text-center mt-5">Loading Profile...</div>;
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+        <SkeletonCard />
+      </div>
+    );
   }
 
   if (!userDetails) {
-    return <div className="text-center mt-5">No user data found.</div>;
+    return (
+      <div className="mx-auto max-w-xl px-4 py-20 text-center">
+        <p className="text-sm text-neutral-500">No student profile data found.</p>
+      </div>
+    );
   }
 
-  // Generate initial for avatar
-  const defaultLetter = userDetails.name ? userDetails.name.charAt(0).toUpperCase() : "?";
+  const initials = (userDetails.name || "S")
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
-  // Helper to format date (YYYY-MM-DD -> DD Month YYYY)
-  const formatDate = (dateString) => {
-    if (!dateString) return "N/A";
-    const options = { year: 'numeric', month: 'long', day: 'numeric' };
-    return new Date(dateString).toLocaleDateString(undefined, options);
-  };
+  const fields = [
+    {
+      label: "Roll / Class ID",
+      value: userDetails.roll_no || "—",
+      icon: Hash,
+      mono: true,
+    },
+    {
+      label: "Registration No.",
+      value: userDetails.reg_no || userDetails.class_id || "—",
+      icon: GraduationCap,
+      mono: true,
+    },
+    {
+      label: "Email Address",
+      value: userDetails.email || "—",
+      icon: Mail,
+      span: true,
+    },
+    {
+      label: "Department / Branch",
+      value: userDetails.branch || "—",
+      icon: BookOpen,
+    },
+    {
+      label: "Date of Birth",
+      value: formatDate(userDetails.dob),
+      icon: Calendar,
+      mono: true,
+    },
+  ];
+
+  const shortcuts = [
+    { label: "Browse Study Materials", to: "/study_materials", icon: BookOpen },
+    { label: "View Latest Notices", to: "/notice", icon: Bell },
+    { label: "Academic Toppers", to: "/topper", icon: Award },
+  ];
 
   return (
-    <div className="container my-5 d-flex justify-content-center">
-      <div className="card shadow" style={{ width: "100%", maxWidth: "600px", borderRadius: "15px" }}>
-        
-        {/* Header Section */}
-        <div className="card-header bg-primary text-white text-center py-4" style={{ borderTopLeftRadius: "15px", borderTopRightRadius: "15px" }}>
-           <div className="mx-auto mb-3 bg-white text-primary rounded-circle d-flex justify-content-center align-items-center shadow"
-             style={{ width: "100px", height: "100px", fontSize: "40px", fontWeight: "bold" }}>
-             {defaultLetter}
-           </div>
-           <h3 className="mb-0">{userDetails.name}</h3>
-           <span className="badge bg-light text-primary mt-2">{userDetails.branch} - Sem {userDetails.semester}</span>
+    <PageTransition className="min-h-[75vh] bg-[#fafafa] py-12 sm:py-16">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-6">
+        {/* Identity Banner */}
+        <div className="overflow-hidden rounded-3xl border border-neutral-900 bg-neutral-950 p-7 sm:p-10 text-white bg-grid-dark">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-5">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white text-2xl font-semibold tracking-tight text-neutral-950">
+                {initials}
+              </div>
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-400">
+                  Student Profile
+                </p>
+                <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
+                  {userDetails.name}
+                </h1>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <span className="rounded-full border border-white/15 bg-white/10 px-3 py-0.5 text-xs font-medium text-neutral-200">
+                    {userDetails.branch || "Department"}
+                  </span>
+                  {userDetails.semester && (
+                    <span className="rounded-full border border-white/15 bg-white/10 px-3 py-0.5 font-mono text-xs text-neutral-200">
+                      Semester {userDetails.semester}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <motion.button
+              type="button"
+              onClick={handleLogout}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.98 }}
+              className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-medium text-white backdrop-blur-xs transition-colors hover:bg-white hover:text-neutral-950"
+            >
+              <LogOut className="h-4 w-4" />
+              Sign Out
+            </motion.button>
+          </div>
         </div>
 
-        {/* Body Section */}
-        <div className="card-body p-4">
-          <h5 className="text-muted mb-4 border-bottom pb-2">Student Information</h5>
-
-          <div className="row g-3">
-            {/* Roll Number */}
-            <div className="col-md-6">
-              <label className="small text-muted fw-bold">Reg. Number</label>
-              <p className="fs-5">{userDetails.reg_no || "N/A"}</p>
-            </div>
-
-            {/* Class ID */}
-            <div className="col-md-6">
-              <label className="small text-muted fw-bold">Class ID</label>
-              <p className="fs-5">{userDetails.roll_no || "N/A"}</p>
-            </div>
-
-            {/* Email */}
-            <div className="col-12">
-              <label className="small text-muted fw-bold">Email Address</label>
-              <p className="fs-5">{userDetails.email}</p>
-            </div>
-
-             {/* DOB */}
-             <div className="col-md-6">
-              <label className="small text-muted fw-bold">Date of Birth</label>
-              <p className="fs-5">{formatDate(userDetails.dob)}</p>
-            </div>
-
-             {/* Branch */}
-             <div className="col-md-6">
-              <label className="small text-muted fw-bold">Branch</label>
-              <p className="fs-5">{userDetails.branch}</p>
-            </div>
+        {/* Academic Record Details */}
+        <div className="rounded-3xl border border-neutral-200 bg-white p-6 sm:p-8">
+          <div className="mb-6 flex items-center justify-between border-b border-neutral-100 pb-4">
+            <h2 className="text-base font-semibold tracking-tight text-neutral-950">
+              Academic Information
+            </h2>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-neutral-500">
+              <span className="h-1.5 w-1.5 rounded-full bg-neutral-950" />
+              Verified Session
+            </span>
           </div>
 
-          <hr className="my-4" />
-
-          {/* Action Buttons */}
-          <div className="d-grid gap-2">
-            
-            
-
-            {/* Logout Button */}
-            <button className="btn btn-danger" onClick={handleLogout}>
-              Logout <i className="fa-solid fa-arrow-right-from-bracket ms-2"></i>
-            </button>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {fields.map((field) => {
+              const Icon = field.icon;
+              return (
+                <div
+                  key={field.label}
+                  className={`rounded-2xl border border-neutral-100 bg-neutral-50/70 p-4 ${
+                    field.span ? "sm:col-span-2" : ""
+                  }`}
+                >
+                  <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500">
+                    <Icon className="h-3.5 w-3.5" />
+                    {field.label}
+                  </p>
+                  <p
+                    className={`mt-1.5 text-base font-medium text-neutral-950 break-all ${
+                      field.mono ? "font-mono" : ""
+                    }`}
+                  >
+                    {field.value}
+                  </p>
+                </div>
+              );
+            })}
           </div>
+        </div>
 
+        {/* Quick Links */}
+        <div className="grid gap-4 sm:grid-cols-3">
+          {shortcuts.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="group flex items-center justify-between rounded-2xl border border-neutral-200 bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-neutral-950 hover:shadow-sm"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-950 text-white">
+                    <Icon className="h-4 w-4" strokeWidth={1.75} />
+                  </div>
+                  <span className="text-sm font-medium text-neutral-950">
+                    {item.label}
+                  </span>
+                </div>
+                <ArrowUpRight className="h-4 w-4 text-neutral-400 transition-colors group-hover:text-neutral-950" />
+              </Link>
+            );
+          })}
         </div>
       </div>
-    </div>
+    </PageTransition>
   );
 };
 

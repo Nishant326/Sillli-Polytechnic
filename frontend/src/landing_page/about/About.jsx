@@ -1,12 +1,12 @@
-import React, { Component } from "react";
+import React from "react";
+import { PageTransition } from "../../components/ui/MotionPrimitives";
 import Hero from "./Hero";
-// import Author from "./Author";
 
 function About() {
   return (
-    <>
+    <PageTransition>
       <Hero />
-    </>
+    </PageTransition>
   );
 }
 

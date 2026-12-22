@@ -1,15 +1,15 @@
-
-import Hero from './Hero';
-import About from './About';
-import College from './College';
+import React from "react";
+import { PageTransition } from "../../components/ui/MotionPrimitives";
+import Hero from "./Hero";
+import College from "./College";
 
 function HomePage() {
   return (
-    <>
+    <PageTransition>
       <Hero />
-      <College/>
-      </>
-  )
+      <College />
+    </PageTransition>
+  );
 }
 
 export default HomePage;

@@ -1,142 +1,267 @@
-import "./style2.css";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import axios from "axios";
+import { motion } from "motion/react";
+import {
+  Bell,
+  Calendar,
+  Download,
+  ExternalLink,
+  Search,
+  RefreshCw,
+} from "lucide-react";
+import {
+  API_BASE_URL,
+  deriveNoticeCategory,
+  formatDate,
+} from "../../lib/constants";
+import {
+  PageTransition,
+  StaggerGrid,
+  StaggerItem,
+  SkeletonCard,
+  EmptyState,
+} from "../../components/ui/MotionPrimitives";
+
+const CATEGORIES = [
+  "All",
+  "Examination",
+  "Administration",
+  "Results",
+  "Holiday",
+  "General",
+];
 
 function Hero() {
   const [noticeData, setNoticeData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All");
 
-  // Define your backend URL here to easily attach to PDF paths
-  const BASE_URL = "http://localhost:3000";
+  const fetchNotices = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await axios.get(`${API_BASE_URL}/notice`);
+      setNoticeData(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      if (err.response?.status === 404) {
+        setNoticeData([]);
+      } else {
+        setError("Unable to load notices from the server.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    axios
-      .get(`${BASE_URL}/notice`)
-      .then((res) => {
-        setNoticeData(res.data);
-        console.log("Fetched Data:", res.data);
-      })
-      .catch((err) => console.error("Error fetching notices:", err));
+    fetchNotices();
+    localStorage.setItem("lastViewedNotices", Date.now().toString());
   }, []);
 
-  // --- HELPER FUNCTION 1: Make Sense of Categories ---
-  // This looks at the Title and decides what Category badge to show
-  const deriveCategory = (title) => {
-    if (!title) return "General";
-    const t = title.toLowerCase();
-
-    if (t.includes("exam") || t.includes("schedule") || t.includes("routine"))
-      return "Examination";
-    if (
-      t.includes("holiday") ||
-      t.includes("closed") ||
-      t.includes("vacation") ||
-      t.includes("jayanti") ||
-      t.includes("puja")
-    )
-      return "Holiday";
-    if (t.includes("result") || t.includes("marks")) return "Results";
-    if (
-      t.includes("scholarship") ||
-      t.includes("form") ||
-      t.includes("admission")
-    )
-      return "Administration";
-
-    return "General Notice"; // Default if no keywords match
-  };
-
-  // --- HELPER FUNCTION 2: Format Date ---
-  // Converts "2026-01-06T12:28:01.000Z" to "06 Jan 2026"
-  const formatDate = (isoString) => {
-    if (!isoString) return "";
-    const date = new Date(isoString);
-    return date.toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
+  const filtered = useMemo(() => {
+    return noticeData.filter((notice) => {
+      const category = deriveNoticeCategory(notice.title);
+      const matchesCategory =
+        activeCategory === "All" || category === activeCategory;
+      const q = query.trim().toLowerCase();
+      const matchesQuery =
+        !q ||
+        (notice.title || "").toLowerCase().includes(q) ||
+        (notice.description || "").toLowerCase().includes(q);
+      return matchesCategory && matchesQuery;
     });
-  };
+  }, [noticeData, activeCategory, query]);
 
   return (
-    <section className="college notice-section">
-      <div className="container mt-5">
-        <h1 className="text-center mt-5 mb-5 syllabus-title">
-          <span className="border-bottom border-primary pb-2">
-            Latest Notices
-          </span>
-        </h1>
+    <PageTransition className="bg-white min-h-[75vh]">
+      {/* Page Header */}
+      <div className="border-b border-neutral-200 bg-[#fafafa] bg-grid-light">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.16em] text-neutral-500">
+                Official Circulars
+              </p>
+              <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-neutral-950 sm:text-4xl">
+                College Notices
+              </h1>
+              <p className="mt-2 max-w-xl text-sm text-neutral-600">
+                Stay updated with exam routines, holiday schedules, scholarship
+                deadlines, and administrative announcements.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={fetchNotices}
+              className="inline-flex w-fit items-center gap-2 rounded-full border border-neutral-300 bg-white px-4 py-2 text-xs font-medium text-neutral-700 transition-colors hover:border-neutral-950 hover:text-neutral-950"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              Refresh
+            </button>
+          </div>
 
-        <div className="row justify-content-center">
-          {/* MAPPING OVER REAL BACKEND DATA NOW */}
-          {noticeData.length > 0 ? (
-            noticeData.map((notice) => {
-              // Calculate category once per item
-              const category = deriveCategory(notice.title);
-              // Construct full PDF link
-              const pdfLink = `${BASE_URL}${notice.pdf_path}`;
+          {/* Search & Filters */}
+          <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="relative w-full max-w-md">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search notices by title or keyword..."
+                className="h-10 w-full rounded-full border border-neutral-200 bg-white pl-10 pr-4 text-sm text-neutral-950 placeholder:text-neutral-400 outline-none transition-all focus:border-neutral-950 focus:ring-2 focus:ring-neutral-950/10"
+              />
+            </div>
 
-              return (
-                <div className="col-lg-4 col-md-6 col-12 mb-4" key={notice.id}>
-                  <div className="card notice-card h-100 shadow-sm border-0">
-                    <div className="card-body d-flex flex-column">
-                      {/* Icon and Category Badge */}
-                      <div className="d-flex justify-content-between align-items-center mb-3">
-                        <div className="icon-box">
-                          {/* We can even change icons based on category if you want, currently keeping Bell */}
-                          <i className="fa-solid fa-bell fs-4 text-white"></i>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {CATEGORIES.map((cat) => {
+                const active = activeCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setActiveCategory(cat)}
+                    className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                      active
+                        ? "text-white"
+                        : "border border-neutral-200 bg-white text-neutral-600 hover:border-neutral-400 hover:text-neutral-950"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="notice-filter-pill"
+                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                        className="absolute inset-0 rounded-full bg-neutral-950"
+                      />
+                    )}
+                    <span className="relative z-10">{cat}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Notices Grid */}
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        {loading ? (
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <SkeletonCard key={n} />
+            ))}
+          </div>
+        ) : error ? (
+          <EmptyState
+            icon={Bell}
+            title="Connection error"
+            description={error}
+            action={
+              <button
+                type="button"
+                onClick={fetchNotices}
+                className="rounded-full bg-neutral-950 px-5 py-2 text-sm font-medium text-white hover:bg-neutral-800"
+              >
+                Try Again
+              </button>
+            }
+          />
+        ) : filtered.length === 0 ? (
+          <EmptyState
+            icon={Bell}
+            title="No matching notices"
+            description={
+              query || activeCategory !== "All"
+                ? "Try clearing your search or switching to another category."
+                : "No notices have been published yet."
+            }
+            action={
+              (query || activeCategory !== "All") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setActiveCategory("All");
+                  }}
+                  className="rounded-full border border-neutral-300 bg-white px-5 py-2 text-sm font-medium text-neutral-900 hover:border-neutral-950"
+                >
+                  Reset Filters
+                </button>
+              )
+            }
+          />
+        ) : (
+          <>
+            <p className="mb-6 font-mono text-xs text-neutral-500">
+              Showing {filtered.length} notice{filtered.length === 1 ? "" : "s"}
+            </p>
+            <StaggerGrid className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {filtered.map((notice) => {
+                const category = deriveNoticeCategory(notice.title);
+                const pdfLink = `${API_BASE_URL}${notice.pdf_path}`;
+                return (
+                  <StaggerItem key={notice.id}>
+                    <motion.article
+                      whileHover={{ y: -4 }}
+                      transition={{ duration: 0.25 }}
+                      className="flex h-full flex-col rounded-2xl border border-neutral-200 bg-white p-6 transition-shadow hover:border-neutral-950 hover:shadow-[0_16px_40px_-20px_rgba(0,0,0,0.16)]"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-neutral-950 text-white">
+                          <Bell className="h-[18px] w-[18px]" strokeWidth={1.75} />
                         </div>
-                        <span className="badge bg-light text-primary border border-primary">
+                        <span className="rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-0.5 text-[11px] font-medium text-neutral-700">
                           {category}
                         </span>
                       </div>
 
-                      {/* Title and Date */}
-                      <h5 className="card-title fw-bold text-dark">
+                      <h2 className="mt-5 text-base font-semibold leading-snug tracking-tight text-neutral-950">
                         {notice.title}
-                      </h5>
+                      </h2>
 
-                      <p className="text-muted small mb-4">
-                        <i className="fa-regular fa-calendar me-2"></i>
+                      <p className="mt-2 inline-flex items-center gap-1.5 font-mono text-[11px] text-neutral-400">
+                        <Calendar className="h-3 w-3" />
                         {formatDate(notice.created_at)}
                       </p>
 
-                      {/* Optional: Show description if you want, otherwise keep it hidden to save space */}
-                      {/* <p className="text-secondary small mb-3">{notice.description}</p> */}
+                      {notice.description && (
+                        <p className="mt-3 text-sm leading-relaxed text-neutral-500 line-clamp-3">
+                          {notice.description}
+                        </p>
+                      )}
 
-                      {/* Buttons Section */}
-                      <div className="mt-auto d-flex gap-2">
-                        {/* View Button */}
+                      <div className="mt-auto grid grid-cols-2 gap-2.5 pt-6">
                         <a
                           href={pdfLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="btn btn-outline-primary w-50 d-flex align-items-center justify-content-center gap-2"
+                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-neutral-200 bg-white text-xs font-medium text-neutral-900 transition-colors hover:border-neutral-950 hover:bg-neutral-50"
                         >
-                          <i className="fa-solid fa-eye"></i> View
+                          <ExternalLink className="h-3.5 w-3.5" />
+                          View PDF
                         </a>
-
-                        {/* Download Button */}
                         <a
                           href={pdfLink}
                           target="_blank"
                           rel="noopener noreferrer"
                           download
-                          className="btn btn-primary w-50 d-flex align-items-center justify-content-center gap-2"
+                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-neutral-950 text-xs font-medium text-white transition-colors hover:bg-neutral-800"
                         >
-                          <i className="fa-solid fa-download"></i> Save
+                          <Download className="h-3.5 w-3.5" />
+                          Download
                         </a>
                       </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })
-          ) : (
-            <div className="text-center text-muted">No notices found.</div>
-          )}
-        </div>
+                    </motion.article>
+                  </StaggerItem>
+                );
+              })}
+            </StaggerGrid>
+          </>
+        )}
       </div>
-    </section>
+    </PageTransition>
   );
 }
 
