@@ -42,6 +42,18 @@ router.get("/", async (req, res) => {
   }
 });
 
-
+router.delete("/:id", async (req, res) => {
+  try {
+    const [result] = await db.query("DELETE FROM notices WHERE id = ?", [
+      req.params.id,
+    ]);
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: "Notice not found" });
+    }
+    res.status(200).json({ message: "Notice deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 module.exports = router;

@@ -63,5 +63,18 @@ router.get("/:branchName/:semester", async (req, res) => {
   }
 });
 
+router.delete("/:id", async (req, res) => {
+  try {
+    const [result] = await db.query("DELETE FROM pyq WHERE id = ?", [
+      req.params.id,
+    ]);
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: "PYQ not found" });
+    }
+    res.status(200).json({ message: "PYQ deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 module.exports = router;

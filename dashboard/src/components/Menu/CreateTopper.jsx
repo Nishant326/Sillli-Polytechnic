@@ -1,8 +1,20 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { FileBadge, Send, Loader2, Search, RefreshCw } from "lucide-react";
+import {
+  FileBadge,
+  Send,
+  Loader2,
+  Search,
+  RefreshCw,
+  Trash2,
+} from "lucide-react";
 import axios from "axios";
-import { API_BASE_URL, BRANCH_CODES } from "../../lib/constants";
+import {
+  API_BASE_URL,
+  BRANCH_CODES,
+  ACADEMIC_YEARS,
+} from "../../lib/constants";
 import { FileUploadZone, UploadProgressBar } from "../ui/FileUploadZone";
+import { ConfirmDialog } from "../ui/ConfirmDialog";
 import {
   PageTransition,
   StatusBanner,
@@ -14,7 +26,8 @@ const CreateTopper = () => {
     name: "",
     branch: "",
     semester: "",
-    year: "",
+    academic_year: ACADEMIC_YEARS[0],
+    year: "2026",
     rankNum: "",
     percentage: "",
     image: null,
@@ -23,10 +36,12 @@ const CreateTopper = () => {
   const [submitting, setSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(null);
   const [status, setStatus] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const [existing, setExisting] = useState([]);
   const [loadingList, setLoadingList] = useState(true);
   const [query, setQuery] = useState("");
+  const [semFilter, setSemFilter] = useState("All");
 
   const fetchToppers = async () => {
     setLoadingList(true);
@@ -50,7 +65,7 @@ const CreateTopper = () => {
   };
 
   const handleFileSelect = (file) => {
-    if (file.type !== "image/jpeg" && file.type !== "image/png") {
+    if (file.type !== "image/jpeg" && file.type !== "image/png" && file.type !== "image/jpg") {
       setFileError("Please upload a valid JPEG or PNG image.");
       return;
     }
@@ -68,6 +83,7 @@ const CreateTopper = () => {
     const formData = new FormData();
     formData.append("name", topper.name);
     formData.append("semester", topper.semester);
+    formData.append("academic_year", topper.academic_year);
     formData.append("year", topper.year);
     formData.append("branch", topper.branch);
     formData.append("rankNum", topper.rankNum);
@@ -91,7 +107,8 @@ const CreateTopper = () => {
       setTopper({
         name: "",
         semester: "",
-        year: "",
+        academic_year: ACADEMIC_YEARS[0],
+        year: "2026",
         rankNum: "",
         branch: "",
         percentage: "",
@@ -109,26 +126,44 @@ const CreateTopper = () => {
     }
   };
 
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await axios.delete(`${API_BASE_URL}/topper/${deleteTarget.id}`);
+      setStatus({ type: "success", message: "Topper record removed." });
+      setDeleteTarget(null);
+      fetchToppers();
+    } catch {
+      setStatus({ type: "error", message: "Failed to delete topper record." });
+    }
+  };
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return existing
-      .filter(
-        (t) =>
+      .filter((t) => {
+        const matchSem = semFilter === "All" || String(t.semester) === semFilter;
+        const matchQ =
           !q ||
           (t.name || "").toLowerCase().includes(q) ||
-          (t.branch || "").toLowerCase().includes(q)
-      )
-      .sort((a, b) => Number(a.rankNum || 99) - Number(b.rankNum || 99));
-  }, [existing, query]);
+          (t.branch || "").toLowerCase().includes(q);
+        return matchSem && matchQ;
+      })
+      .sort(
+        (a, b) =>
+          Number(a.semester || 0) - Number(b.semester || 0) ||
+          Number(a.rankNum || 99) - Number(b.rankNum || 99)
+      );
+  }, [existing, query, semFilter]);
 
   return (
     <PageTransition className="space-y-6">
       <div>
         <h2 className="text-2xl font-semibold tracking-[-0.03em] text-neutral-950">
-          Topper Management
+          Semester-Wise Toppers
         </h2>
         <p className="mt-1 text-sm text-neutral-500">
-          Publish academic achievers to the student portal Hall of Merit.
+          Assign unique rankings per Academic Year, Semester, and Branch.
         </p>
       </div>
 
@@ -142,112 +177,96 @@ const CreateTopper = () => {
             </div>
             <div>
               <h3 className="text-sm font-semibold text-neutral-950">
-                Add Topper
+                Add Topper Record
               </h3>
-              <p className="text-xs text-neutral-500">Record rank & percentage</p>
+              <p className="text-xs text-neutral-500">Unique rank validated by server</p>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-neutral-500">
-                Student Name
-              </label>
+            <input
+              type="text"
+              name="name"
+              placeholder="Student Full Name *"
+              value={topper.name}
+              onChange={handleChange}
+              required
+              className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 text-sm outline-none focus:border-neutral-950 focus:bg-white"
+            />
+
+            <div className="grid grid-cols-2 gap-3">
+              <select
+                name="academic_year"
+                value={topper.academic_year}
+                onChange={handleChange}
+                className="h-10 rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-sm outline-none"
+              >
+                {ACADEMIC_YEARS.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
               <input
-                type="text"
-                name="name"
-                placeholder="Enter full name"
-                value={topper.name}
+                type="number"
+                name="year"
+                placeholder="Year (e.g. 2026)"
+                value={topper.year}
                 onChange={handleChange}
                 required
-                className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-3.5 text-sm outline-none focus:border-neutral-950 focus:bg-white"
+                className="h-10 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 text-sm outline-none"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-neutral-500">
-                Branch
-              </label>
+            <div className="grid grid-cols-2 gap-3">
               <select
                 name="branch"
                 value={topper.branch}
                 onChange={handleChange}
                 required
-                className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-3 text-sm outline-none focus:border-neutral-950 focus:bg-white"
+                className="h-10 rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-sm outline-none"
               >
-                <option value="">Select branch...</option>
+                <option value="">Branch *</option>
                 {BRANCH_CODES.map((b) => (
                   <option key={b.code} value={b.code}>
-                    {b.name} ({b.code})
+                    {b.code}
                   </option>
                 ))}
               </select>
+              <input
+                type="number"
+                name="semester"
+                placeholder="Semester (1-6) *"
+                min="1"
+                max="6"
+                value={topper.semester}
+                onChange={handleChange}
+                required
+                className="h-10 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 text-sm outline-none"
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-neutral-500">
-                  Semester
-                </label>
-                <input
-                  type="number"
-                  name="semester"
-                  placeholder="1 - 6"
-                  min="1"
-                  max="6"
-                  value={topper.semester}
-                  onChange={handleChange}
-                  required
-                  className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-3.5 text-sm outline-none focus:border-neutral-950 focus:bg-white"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-neutral-500">
-                  Year
-                </label>
-                <input
-                  type="text"
-                  name="year"
-                  placeholder="e.g. 2025"
-                  value={topper.year}
-                  onChange={handleChange}
-                  required
-                  className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-3.5 text-sm outline-none focus:border-neutral-950 focus:bg-white"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-neutral-500">
-                  Rank
-                </label>
-                <input
-                  type="number"
-                  name="rankNum"
-                  placeholder="e.g. 1"
-                  min="1"
-                  value={topper.rankNum}
-                  onChange={handleChange}
-                  required
-                  className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-3.5 text-sm outline-none focus:border-neutral-950 focus:bg-white"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-neutral-500">
-                  Percentage (%)
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  name="percentage"
-                  placeholder="e.g. 89.5"
-                  value={topper.percentage}
-                  onChange={handleChange}
-                  required
-                  className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-3.5 text-sm outline-none focus:border-neutral-950 focus:bg-white"
-                />
-              </div>
+              <input
+                type="number"
+                name="rankNum"
+                placeholder="Rank (1, 2, 3...) *"
+                min="1"
+                value={topper.rankNum}
+                onChange={handleChange}
+                required
+                className="h-10 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 text-sm outline-none"
+              />
+              <input
+                type="number"
+                step="0.01"
+                name="percentage"
+                placeholder="SGPA / % *"
+                value={topper.percentage}
+                onChange={handleChange}
+                required
+                className="h-10 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 text-sm outline-none"
+              />
             </div>
 
             <FileUploadZone
@@ -267,49 +286,49 @@ const CreateTopper = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-neutral-950 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-60"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-neutral-950 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-60"
             >
-              {submitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <Send className="h-4 w-4" />
-                  Save Topper
-                </>
-              )}
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              Save Topper
             </button>
           </form>
         </section>
 
-        {/* Toppers Table */}
         <section className="lg:col-span-7 flex flex-col rounded-2xl border border-neutral-200 bg-white overflow-hidden">
           <div className="flex flex-col gap-3 border-b border-neutral-200 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-sm font-semibold text-neutral-950">
-                Published Toppers
+                Topper Records ({filtered.length})
               </h3>
-              <p className="text-xs text-neutral-500">
-                {filtered.length} record{filtered.length === 1 ? "" : "s"}
-              </p>
+              <p className="text-xs text-neutral-500">Grouped by semester</p>
             </div>
             <div className="flex items-center gap-2">
+              <select
+                value={semFilter}
+                onChange={(e) => setSemFilter(e.target.value)}
+                className="h-9 rounded-xl border border-neutral-200 bg-neutral-50 px-2.5 text-xs outline-none"
+              >
+                <option value="All">All Semesters</option>
+                {[1, 2, 3, 4, 5, 6].map((s) => (
+                  <option key={s} value={String(s)}>
+                    Sem {s}
+                  </option>
+                ))}
+              </select>
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
                 <input
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search toppers..."
-                  className="h-9 w-44 rounded-xl border border-neutral-200 bg-neutral-50 pl-9 pr-3 text-xs outline-none focus:border-neutral-950 focus:bg-white"
+                  placeholder="Search..."
+                  className="h-9 w-36 rounded-xl border border-neutral-200 bg-neutral-50 pl-9 pr-3 text-xs outline-none"
                 />
               </div>
               <button
                 type="button"
                 onClick={fetchToppers}
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-200 text-neutral-600 hover:border-neutral-950"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-200 hover:border-neutral-950"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${loadingList ? "animate-spin" : ""}`} />
               </button>
@@ -328,7 +347,7 @@ const CreateTopper = () => {
                 <EmptyState
                   icon={FileBadge}
                   title="No toppers found"
-                  description="Add semester toppers using the form to showcase them on the portal."
+                  description="Add semester toppers using the form."
                 />
               </div>
             ) : (
@@ -336,9 +355,10 @@ const CreateTopper = () => {
                 <thead>
                   <tr className="border-b border-neutral-100 bg-neutral-50/70 font-mono text-[11px] uppercase tracking-[0.08em] text-neutral-500">
                     <th className="px-5 py-3 font-medium">Student</th>
-                    <th className="px-5 py-3 font-medium">Branch / Sem</th>
+                    <th className="px-5 py-3 font-medium">Group</th>
                     <th className="px-5 py-3 font-medium">Rank</th>
                     <th className="px-5 py-3 font-medium text-right">Score</th>
+                    <th className="px-5 py-3 font-medium text-right">Del</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
@@ -352,26 +372,30 @@ const CreateTopper = () => {
                             onError={(e) => {
                               e.currentTarget.style.display = "none";
                             }}
-                            className="h-9 w-9 rounded-lg border border-neutral-200 object-cover grayscale"
+                            className="h-8 w-8 rounded-lg border border-neutral-200 object-cover grayscale"
                           />
-                          <div>
-                            <p className="font-medium text-neutral-950">{t.name}</p>
-                            <p className="font-mono text-[11px] text-neutral-400">
-                              {t.year}
-                            </p>
-                          </div>
+                          <p className="font-medium text-neutral-950">{t.name}</p>
                         </div>
                       </td>
                       <td className="px-5 py-3.5 font-mono text-xs text-neutral-600">
-                        {t.branch} · S{t.semester}
+                        {t.branch} · S{t.semester} · {t.academic_year || t.year}
                       </td>
                       <td className="px-5 py-3.5">
-                        <span className="rounded-full border border-neutral-200 bg-neutral-950 px-2.5 py-0.5 font-mono text-[11px] font-medium text-white">
+                        <span className="rounded-full bg-neutral-950 px-2.5 py-0.5 font-mono text-[11px] text-white">
                           #{t.rankNum}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 text-right font-mono text-sm font-semibold text-neutral-950">
+                      <td className="px-5 py-3.5 text-right font-mono font-semibold text-neutral-950">
                         {t.percentage}%
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(t)}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 hover:bg-neutral-950 hover:text-white"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -381,6 +405,15 @@ const CreateTopper = () => {
           </div>
         </section>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete topper record?"
+        description={`Remove "${deleteTarget?.name}" from Semester ${deleteTarget?.semester} rankings?`}
+        confirmLabel="Delete Record"
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </PageTransition>
   );
 };

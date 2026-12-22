@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { API_BASE_URL, formatDate } from "../lib/constants";
 import { PageTransition, SkeletonCard } from "../components/ui/MotionPrimitives";
+import { ThemeSwitcher } from "../components/ui/ThemeSwitcher";
 
 const Profile = () => {
   const [userDetails, setUserDetails] = useState(null);
@@ -193,6 +194,19 @@ const Profile = () => {
               );
             })}
           </div>
+        </div>
+
+        {/* Appearance / Theme Preference */}
+        <div className="flex flex-col gap-3 rounded-3xl border border-neutral-200 bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-base font-semibold tracking-tight text-neutral-950">
+              Visual Theme
+            </h2>
+            <p className="mt-0.5 text-xs text-neutral-500">
+              Switch between Premium Black & White and Modern Colourful across the entire portal. Saved automatically.
+            </p>
+          </div>
+          <ThemeSwitcher idPrefix="profile-settings" />
         </div>
 
         {/* Quick Links */}

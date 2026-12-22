@@ -39,7 +39,8 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-:root {
+:root,
+[data-theme="bw"] {
   --radius: 0.75rem;
   --background: #fafafa;
   --foreground: #0a0a0a;
@@ -69,6 +70,22 @@
   --sidebar-ring: #0a0a0a;
 }
 
+[data-theme="color"] {
+  --background: #f4f7fc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2ff;
+  --secondary-foreground: #312e81;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #4f46e5;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -81,7 +98,58 @@
   body {
     @apply bg-background text-foreground;
     overflow-x: hidden;
+    transition: background-color 0.3s ease, color 0.25s ease;
   }
+}
+
+/* Smooth theme overrides for Colourful Admin theme */
+[data-theme="color"] .bg-\[\#fafafa\] {
+  background:
+    radial-gradient(ellipse 70% 50% at 0% 0%, rgba(99, 102, 241, 0.08), transparent 55%),
+    radial-gradient(ellipse 60% 45% at 100% 100%, rgba(13, 148, 136, 0.08), transparent 55%),
+    #f4f7fc;
+}
+
+[data-theme="color"] .bg-neutral-950 {
+  background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%) !important;
+}
+
+[data-theme="color"] section.bg-neutral-950,
+[data-theme="color"] .bg-neutral-950.bg-grid-dark {
+  background:
+    radial-gradient(ellipse 70% 60% at 10% 15%, rgba(99, 102, 241, 0.35), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 85%, rgba(20, 184, 166, 0.25), transparent 55%),
+    #0f172a !important;
+}
+
+[data-theme="color"] .theme-switcher {
+  background-color: #eef2ff !important;
+  border-color: #c7d2fe !important;
+}
+
+[data-theme="color"] .theme-switcher-thumb {
+  background: linear-gradient(135deg, #4f46e5, #0d9488) !important;
+}
+
+[data-theme="color"] .hover\:border-neutral-950:hover,
+[data-theme="color"] .focus\:border-neutral-950:focus {
+  border-color: #4f46e5 !important;
+}
+
+[data-theme="color"] .hover\:bg-neutral-950:hover {
+  background-color: #4338ca !important;
+}
+
+[data-theme="color"] img.grayscale {
+  filter: none !important;
+}
+
+[data-theme="color"] .border-neutral-200 {
+  border-color: #e2e8f0;
+}
+
+[data-theme="color"] .text-neutral-950 {
+  color: #0f172a;
 }
 
 /* Minimalist scrollbar */
@@ -131,6 +199,11 @@
   background: linear-gradient(90deg, #f5f5f5 25%, #e5e5e5 50%, #f5f5f5 75%);
   background-size: 200% 100%;
   animation: monochrome-shimmer 1.6s ease-in-out infinite;
+}
+
+[data-theme="color"] .skeleton-shimmer {
+  background: linear-gradient(90deg, #eef2ff 25%, #e0e7ff 50%, #eef2ff 75%);
+  background-size: 200% 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {

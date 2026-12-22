@@ -53,4 +53,19 @@ router.get("/:branchName/:semester", async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+router.delete("/:id", async (req, res) => {
+  try {
+    const [result] = await db.query("DELETE FROM notes WHERE id = ?", [
+      req.params.id,
+    ]);
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: "Notes not found" });
+    }
+    res.status(200).json({ message: "Notes deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;

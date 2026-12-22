@@ -12,13 +12,16 @@ import {
 } from "lucide-react";
 import { API_BASE_URL } from "../lib/constants";
 import { EASE_PREMIUM } from "../components/ui/MotionPrimitives";
+import { ThemeSwitcher } from "../components/ui/ThemeSwitcher";
 
 const NAV_ITEMS = [
   { label: "Home", path: "/home" },
-  { label: "About", path: "/about" },
-  { label: "Notice", path: "/notice" },
-  { label: "Study Material", path: "/study_materials" },
+  { label: "Notices", path: "/notice" },
+  { label: "Events", path: "/events" },
+  { label: "Gallery", path: "/gallery" },
+  { label: "Study", path: "/study_materials" },
   { label: "Toppers", path: "/topper" },
+  { label: "Alumni", path: "/alumni" },
 ];
 
 function Navbar() {
@@ -73,6 +76,9 @@ function Navbar() {
         location.pathname.startsWith("/syllabus/")
       );
     }
+    if (path === "/events") return location.pathname.startsWith("/events");
+    if (path === "/gallery") return location.pathname.startsWith("/gallery");
+    if (path === "/alumni") return location.pathname.startsWith("/alumni");
     return location.pathname === path;
   };
 
@@ -84,28 +90,28 @@ function Navbar() {
           : "border-b border-neutral-100 bg-white/80 backdrop-blur-sm"
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link
           to="/home"
-          className="flex items-center gap-2.5 text-neutral-950 no-underline group"
+          className="flex shrink-0 items-center gap-2.5 text-neutral-950 no-underline group"
         >
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-950 text-white transition-transform duration-200 group-hover:scale-105">
             <GraduationCap className="h-[18px] w-[18px]" strokeWidth={2} />
           </div>
           <div className="flex flex-col leading-none">
-            <span className="text-[15px] font-semibold tracking-[-0.02em]">
+            <span className="text-[14px] font-semibold tracking-[-0.02em] whitespace-nowrap">
               Silli Polytechnic
             </span>
-            <span className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-500">
-              Student Portal
+            <span className="mt-0.5 text-[9.5px] font-medium uppercase tracking-[0.14em] text-neutral-500 whitespace-nowrap">
+              Campus Portal
             </span>
           </div>
         </Link>
 
         {/* Desktop Nav */}
         <nav
-          className="hidden md:flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-50/80 p-1"
+          className="hidden xl:flex items-center gap-0.5 rounded-full border border-neutral-200 bg-neutral-50/80 p-1"
           aria-label="Main navigation"
         >
           {NAV_ITEMS.map((item) => {
@@ -115,7 +121,7 @@ function Navbar() {
                 key={item.path}
                 to={item.path}
                 onClick={item.path === "/notice" ? handleNoticeClick : undefined}
-                className={`relative rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+                className={`relative rounded-full px-3 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
                   active
                     ? "text-white"
                     : "text-neutral-600 hover:text-neutral-950"
@@ -145,10 +151,12 @@ function Navbar() {
         </nav>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
+          <ThemeSwitcher className="hidden sm:inline-flex" idPrefix="nav-desktop" />
+
           <Link
             to="/profile"
-            className="hidden md:inline-flex items-center gap-2 rounded-full border border-neutral-950 bg-neutral-950 px-4 py-1.5 text-[13px] font-medium text-white transition-all hover:bg-neutral-800 active:scale-[0.98]"
+            className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-neutral-950 bg-neutral-950 px-3.5 py-1.5 text-[12.5px] font-medium text-white transition-all hover:bg-neutral-800 active:scale-[0.98] whitespace-nowrap"
           >
             <User className="h-3.5 w-3.5" strokeWidth={2} />
             Profile
@@ -157,20 +165,16 @@ function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-950 transition-colors hover:bg-neutral-100 md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-950 transition-colors hover:bg-neutral-100 xl:hidden"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
           >
-            {mobileOpen ? (
-              <X className="h-4 w-4" />
-            ) : (
-              <Menu className="h-4 w-4" />
-            )}
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile / Tablet Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -180,17 +184,24 @@ function Navbar() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 top-16 z-40 bg-black/25 backdrop-blur-xs md:hidden"
+              className="fixed inset-0 top-16 z-40 bg-black/25 backdrop-blur-xs xl:hidden"
             />
             <motion.div
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.26, ease: EASE_PREMIUM }}
-              className="absolute left-0 right-0 top-16 z-50 border-b border-neutral-200 bg-white px-4 pb-6 pt-3 shadow-xl md:hidden"
+              className="absolute left-0 right-0 top-16 z-50 border-b border-neutral-200 bg-white px-4 pb-6 pt-3 shadow-xl xl:hidden"
             >
-              <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
-                {NAV_ITEMS.map((item) => {
+              <div className="mb-3 flex items-center justify-between border-b border-neutral-100 pb-3 sm:hidden">
+                <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                  Theme
+                </span>
+                <ThemeSwitcher idPrefix="nav-mobile" />
+              </div>
+
+              <nav className="grid gap-1 sm:grid-cols-2" aria-label="Mobile navigation">
+                {[...NAV_ITEMS, { label: "About", path: "/about" }].map((item) => {
                   const active = isActive(item.path);
                   return (
                     <Link
@@ -201,7 +212,7 @@ function Navbar() {
                           ? handleNoticeClick
                           : () => setMobileOpen(false)
                       }
-                      className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                      className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
                         active
                           ? "bg-neutral-950 text-white"
                           : "text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950"
@@ -224,11 +235,11 @@ function Navbar() {
                 })}
               </nav>
 
-              <div className="mt-4 flex flex-col gap-2 border-t border-neutral-100 pt-4">
+              <div className="mt-4 flex flex-col gap-2 border-t border-neutral-100 pt-4 sm:flex-row">
                 <Link
                   to="/profile"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-center gap-2 rounded-xl bg-neutral-950 px-4 py-3 text-sm font-medium text-white"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-neutral-950 px-4 py-2.5 text-sm font-medium text-white"
                 >
                   <User className="h-4 w-4" />
                   Student Profile
@@ -237,9 +248,9 @@ function Navbar() {
                   href="https://sillipoly.edu.in/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-neutral-200 px-4 py-2.5 text-xs font-medium text-neutral-600"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-neutral-200 px-4 py-2.5 text-xs font-medium text-neutral-600"
                 >
-                  Official College Website
+                  Official Website
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
               </div>

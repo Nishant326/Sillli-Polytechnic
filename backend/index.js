@@ -11,6 +11,10 @@ const notesRouter = require("./routes/notes");
 const pyqRouter = require("./routes/pyq");
 const topperRouter = require("./routes/topper");
 const authRouter = require("./routes/auth");
+const eventsRouter = require("./routes/events");
+const galleryRouter = require("./routes/gallery");
+const alumniRouter = require("./routes/alumni");
+const initTables = require("./DbConfig/initTables");
 const app = express();
 const port = 3000;
 
@@ -67,6 +71,12 @@ app.use("/notes", notesRouter);
 app.use("/pyq", pyqRouter);
 app.use("/topper", topperRouter);
 app.use("/auth", authRouter);
+app.use("/events", eventsRouter);
+app.use("/gallery", galleryRouter);
+app.use("/alumni", alumniRouter);
+
+// Initialize non-destructive tables for new modules
+initTables();
 
 
 

@@ -29,3 +29,39 @@ export const formatDate = (isoString) => {
     year: "numeric",
   });
 };
+
+export const EVENT_CATEGORIES = [
+  "Annual Fest",
+  "Technical",
+  "Cultural",
+  "Sports",
+  "Workshop",
+  "Seminar",
+  "Hackathon",
+  "Competition",
+  "Annual Function",
+  "Other",
+];
+
+export const EVENT_STATUSES = ["Upcoming", "Ongoing", "Completed"];
+
+export const GALLERY_CATEGORIES = [
+  "Annual Fest",
+  "Technical Fest",
+  "Cultural Events",
+  "Sports Events",
+  "Workshops",
+  "College Celebrations",
+  "Farewell",
+  "Freshers",
+  "Other College Activities",
+];
+
+export const ACADEMIC_YEARS = [
+  "2025-26",
+  "2024-25",
+  "2023-24",
+  "2022-23",
+  "2021-22",
+];
+

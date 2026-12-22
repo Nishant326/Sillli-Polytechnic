@@ -12,31 +12,41 @@ import {
   Activity,
   GraduationCap,
   Clock,
+  Calendar,
+  Images,
+  Users,
 } from "lucide-react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import axios from "axios";
 import { API_BASE_URL } from "../lib/constants";
 import { EASE_PREMIUM } from "./ui/MotionPrimitives";
+import { ThemeSwitcher } from "./ui/ThemeSwitcher";
 
 const SIDEBAR_ITEMS = [
   { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
   { to: "/monitoring", label: "Monitoring", icon: Activity },
   { to: "/create-notice", label: "Notices", icon: Bell },
+  { to: "/manage-events", label: "Events", icon: Calendar },
+  { to: "/manage-gallery", label: "Gallery", icon: Images },
   { to: "/create-syllabus", label: "Syllabus", icon: BookOpen },
   { to: "/create-notes", label: "Notes", icon: FileText },
   { to: "/create-pyq", label: "PYQ Archive", icon: Clock },
   { to: "/create-topper", label: "Toppers", icon: FileBadge },
+  { to: "/manage-alumni", label: "Alumni", icon: Users },
 ];
 
 const PAGE_TITLES = {
   "/": { title: "Overview", section: "Dashboard" },
   "/monitoring": { title: "Live Monitoring", section: "AI / IoT Telemetry" },
   "/create-notice": { title: "Notices", section: "Announcements" },
+  "/manage-events": { title: "Events & Fests", section: "Campus Life" },
+  "/manage-gallery": { title: "Event Gallery", section: "Media Archive" },
   "/create-syllabus": { title: "Syllabus", section: "Curriculum" },
   "/create-notes": { title: "Lecture Notes", section: "Study Materials" },
   "/create-pyq": { title: "PYQ Archive", section: "Question Papers" },
   "/create-topper": { title: "Toppers", section: "Academic Merit" },
+  "/manage-alumni": { title: "Alumni", section: "Graduate Network" },
 };
 
 function AdminLayout() {
@@ -285,6 +295,7 @@ function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <ThemeSwitcher idPrefix="admin-topbar" />
             <div className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs font-medium text-neutral-700">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${

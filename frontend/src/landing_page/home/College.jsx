@@ -13,8 +13,10 @@ import {
   Cog,
   FileText,
   HardHat,
+  Images,
   Laptop,
-  User,
+  Sparkles,
+  Users,
   Zap,
 } from "lucide-react";
 import {
@@ -43,6 +45,7 @@ function College() {
   const [recentNotices, setRecentNotices] = useState([]);
   const [noticesLoading, setNoticesLoading] = useState(true);
   const [noticesError, setNoticesError] = useState(false);
+  const [upcomingEvents, setUpcomingEvents] = useState([]);
 
   useEffect(() => {
     axios
@@ -60,6 +63,15 @@ function College() {
         setRecentNotices([]);
       })
       .finally(() => setNoticesLoading(false));
+
+    axios
+      .get(`${API_BASE_URL}/events`)
+      .then((res) => {
+        if (Array.isArray(res.data)) {
+          setUpcomingEvents(res.data.slice(0, 3));
+        }
+      })
+      .catch(() => setUpcomingEvents([]));
   }, []);
 
   const shortcuts = [
@@ -70,22 +82,22 @@ function College() {
       icon: BookOpen,
     },
     {
-      title: "Notice Board",
-      description: "Official examination and academic PDF circulars",
-      to: "/notice",
-      icon: Bell,
+      title: "Events & Fests",
+      description: "Upcoming festivals, hackathons & workshops",
+      to: "/events",
+      icon: Sparkles,
     },
     {
-      title: "Academic Toppers",
-      description: "Semester achievers and merit rankings",
-      to: "/topper",
-      icon: Award,
+      title: "Event Gallery",
+      description: "Albums & highlights from campus life",
+      to: "/gallery",
+      icon: Images,
     },
     {
-      title: "Student Profile",
-      description: "Your enrollment details, branch & semester",
-      to: "/profile",
-      icon: User,
+      title: "Toppers & Alumni",
+      description: "Semester rankings & graduate network",
+      to: "/alumni",
+      icon: Users,
     },
   ];
 
@@ -321,6 +333,63 @@ function College() {
           </StaggerGrid>
         )}
       </section>
+
+      {/* Upcoming College Events Preview */}
+      {upcomingEvents.length > 0 && (
+        <section className="border-t border-neutral-200 bg-[#fafafa] py-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <Reveal>
+              <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="font-mono text-xs uppercase tracking-[0.16em] text-neutral-500">
+                    Campus Life
+                  </p>
+                  <h2 className="mt-1 text-3xl font-semibold tracking-[-0.03em] text-neutral-950">
+                    Events & Festivals
+                  </h2>
+                </div>
+                <Link
+                  to="/events"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-950 underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-950"
+                >
+                  Explore all events
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </Reveal>
+
+            <StaggerGrid className="grid gap-5 md:grid-cols-3">
+              {upcomingEvents.map((ev) => (
+                <StaggerItem key={ev.id}>
+                  <Link
+                    to={`/events/${ev.id}`}
+                    className="group flex h-full flex-col rounded-2xl border border-neutral-200 bg-white p-6 transition-all hover:-translate-y-1 hover:border-neutral-950 hover:shadow-md"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-0.5 text-[11px] font-medium text-neutral-700">
+                        {ev.category}
+                      </span>
+                      <span className="font-mono text-[11px] uppercase text-neutral-500">
+                        {ev.status}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 text-base font-semibold tracking-tight text-neutral-950">
+                      {ev.title}
+                    </h3>
+                    <p className="mt-2 font-mono text-xs text-neutral-500">
+                      {formatDate(ev.event_date)}
+                      {ev.venue ? ` · ${ev.venue}` : ""}
+                    </p>
+                    <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-medium text-neutral-950 group-hover:gap-2.5 transition-all">
+                      Event details <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  </Link>
+                </StaggerItem>
+              ))}
+            </StaggerGrid>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

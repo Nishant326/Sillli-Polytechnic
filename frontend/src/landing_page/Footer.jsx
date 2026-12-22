@@ -56,6 +56,16 @@ function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/events" className="transition-colors hover:text-white">
+                  Events & Festivals
+                </Link>
+              </li>
+              <li>
+                <Link to="/gallery" className="transition-colors hover:text-white">
+                  Event Gallery
+                </Link>
+              </li>
+              <li>
                 <Link
                   to="/study_materials"
                   className="transition-colors hover:text-white"
@@ -66,6 +76,11 @@ function Footer() {
               <li>
                 <Link to="/topper" className="transition-colors hover:text-white">
                   Academic Toppers
+                </Link>
+              </li>
+              <li>
+                <Link to="/alumni" className="transition-colors hover:text-white">
+                  Alumni Network
                 </Link>
               </li>
               <li>
