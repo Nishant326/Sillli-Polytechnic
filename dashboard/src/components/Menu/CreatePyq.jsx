@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Clock, Send, Loader2, ExternalLink, RefreshCw } from "lucide-react";
-import axios from "axios";
+import axios from "../../config/axiosClient";
 import { API_BASE_URL, BRANCH_CODES, resolveMediaUrl } from "../../lib/constants";
 import { FileUploadZone, UploadProgressBar } from "../ui/FileUploadZone";
 import {

@@ -7,7 +7,7 @@ import {
   RefreshCw,
   Trash2,
 } from "lucide-react";
-import axios from "axios";
+import axios from "../../config/axiosClient";
 import {
   API_BASE_URL,
   BRANCH_CODES,

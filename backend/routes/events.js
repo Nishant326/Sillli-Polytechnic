@@ -3,6 +3,7 @@ const router = express.Router();
 const db = require("../DbConfig/db");
 const createImageUploader = require("../upload/mediaUpload");
 const { persistUploadedFile } = require("../upload/storageHelper");
+const { requireAdmin } = require("../middleware/requireAdmin");
 
 const upload = createImageUploader("events", "event");
 
@@ -64,6 +65,7 @@ router.get("/:id", async (req, res) => {
 // POST /events
 router.post(
   "/",
+  requireAdmin,
   upload.fields([
     { name: "poster", maxCount: 1 },
     { name: "banner", maxCount: 1 },
@@ -142,6 +144,7 @@ router.post(
 // PUT /events/:id
 router.put(
   "/:id",
+  requireAdmin,
   upload.fields([
     { name: "poster", maxCount: 1 },
     { name: "banner", maxCount: 1 },
@@ -226,7 +229,7 @@ router.put(
 );
 
 // PATCH /events/:id/status
-router.patch("/:id/status", async (req, res) => {
+router.patch("/:id/status", requireAdmin, async (req, res) => {
   try {
     const { status } = req.body;
     if (!VALID_STATUSES.includes(status)) {
@@ -246,7 +249,7 @@ router.patch("/:id/status", async (req, res) => {
 });
 
 // DELETE /events/:id
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAdmin, async (req, res) => {
   try {
     const [result] = await db.query("DELETE FROM events WHERE id = ?", [
       req.params.id,

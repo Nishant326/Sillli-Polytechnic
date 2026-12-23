@@ -15,17 +15,21 @@ import {
   Calendar,
   Images,
   Users,
+  LogOut,
+  Settings,
+  GraduationCap as StudentIcon,
 } from "lucide-react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
-import axios from "axios";
-import { API_BASE_URL } from "../lib/constants";
+import apiClient from "../config/axiosClient";
+import { useAuth } from "../context/AuthContext";
 import { EASE_PREMIUM } from "./ui/MotionPrimitives";
 import { ThemeSwitcher } from "./ui/ThemeSwitcher";
 
 const SIDEBAR_ITEMS = [
   { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
   { to: "/monitoring", label: "Monitoring", icon: Activity },
+  { to: "/manage-students", label: "Students", icon: StudentIcon },
   { to: "/create-notice", label: "Notices", icon: Bell },
   { to: "/manage-events", label: "Events", icon: Calendar },
   { to: "/manage-gallery", label: "Gallery", icon: Images },
@@ -34,11 +38,13 @@ const SIDEBAR_ITEMS = [
   { to: "/create-pyq", label: "PYQ Archive", icon: Clock },
   { to: "/create-topper", label: "Toppers", icon: FileBadge },
   { to: "/manage-alumni", label: "Alumni", icon: Users },
+  { to: "/settings", label: "Settings", icon: Settings },
 ];
 
 const PAGE_TITLES = {
   "/": { title: "Overview", section: "Dashboard" },
   "/monitoring": { title: "Live Monitoring", section: "AI / IoT Telemetry" },
+  "/manage-students": { title: "Students", section: "Directory" },
   "/create-notice": { title: "Notices", section: "Announcements" },
   "/manage-events": { title: "Events & Fests", section: "Campus Life" },
   "/manage-gallery": { title: "Event Gallery", section: "Media Archive" },
@@ -47,6 +53,7 @@ const PAGE_TITLES = {
   "/create-pyq": { title: "PYQ Archive", section: "Question Papers" },
   "/create-topper": { title: "Toppers", section: "Academic Merit" },
   "/manage-alumni": { title: "Alumni", section: "Graduate Network" },
+  "/settings": { title: "Settings", section: "Administration" },
 };
 
 function AdminLayout() {
@@ -54,13 +61,27 @@ function AdminLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [apiOnline, setApiOnline] = useState(null);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { admin, logout } = useAuth();
 
   useEffect(() => {
-    axios
-      .get(`${API_BASE_URL}/`, { timeout: 4000 })
+    apiClient
+      .get("/", { timeout: 5000 })
       .then(() => setApiOnline(true))
       .catch(() => setApiOnline(false));
   }, [location.pathname]);
+
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login", { replace: true });
+  };
+
+  const initials = (admin?.name || "AD")
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   useEffect(() => {
     setMobileOpen(false);
@@ -169,17 +190,28 @@ function AdminLayout() {
             }`}
           >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-neutral-950 font-mono text-xs font-semibold text-white">
-              AD
+              {initials}
             </div>
             {!collapsed && (
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-neutral-950">
-                  Administrator
-                </p>
-                <p className="truncate font-mono text-[10px] text-neutral-500">
-                  admin@sillipoly.edu
-                </p>
-              </div>
+              <>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-semibold text-neutral-950">
+                    {admin?.name || "Administrator"}
+                  </p>
+                  <p className="truncate font-mono text-[10px] text-neutral-500">
+                    {admin?.email || "admin"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  title="Sign out"
+                  aria-label="Sign out"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-200 hover:text-neutral-950"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </>
             )}
           </div>
         </div>

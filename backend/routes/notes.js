@@ -2,9 +2,10 @@ const express = require("express");
 const router = express.Router();
 const upload = require("../upload/notesUpload");
 const { persistUploadedFile } = require("../upload/storageHelper");
+const { requireAdmin } = require("../middleware/requireAdmin");
 const db = require("../DbConfig/db");
 
-router.post("/", upload.single("pdf"), async (req, res) => {
+router.post("/", requireAdmin, upload.single("pdf"), async (req, res) => {
   try {
     const { title, subject, semester, branch, unit } = req.body;
 
@@ -59,7 +60,7 @@ router.get("/:branchName/:semester", async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAdmin, async (req, res) => {
   try {
     const [result] = await db.query("DELETE FROM notes WHERE id = ?", [
       req.params.id,

@@ -8,7 +8,7 @@ import {
   Loader2,
   RefreshCw,
 } from "lucide-react";
-import axios from "axios";
+import axios from "../../config/axiosClient";
 import { API_BASE_URL, formatDate, resolveMediaUrl } from "../../lib/constants";
 import { FileUploadZone, UploadProgressBar } from "../ui/FileUploadZone";
 import { ConfirmDialog } from "../ui/ConfirmDialog";

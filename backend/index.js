@@ -15,6 +15,9 @@ const authRouter = require("./routes/auth");
 const eventsRouter = require("./routes/events");
 const galleryRouter = require("./routes/gallery");
 const alumniRouter = require("./routes/alumni");
+const adminAuthRouter = require("./routes/adminAuth");
+const studentsAdminRouter = require("./routes/studentsAdmin");
+const { requireAdmin } = require("./middleware/requireAdmin");
 const initTables = require("./DbConfig/initTables");
 
 const app = express();
@@ -104,6 +107,18 @@ app.use("/auth", authRouter);
 app.use("/events", eventsRouter);
 app.use("/gallery", galleryRouter);
 app.use("/alumni", alumniRouter);
+app.use("/admin-auth", adminAuthRouter);
+app.use("/admin/students", studentsAdminRouter);
+
+// Real student count for Admin Overview & Monitoring
+app.get("/api/students/count", requireAdmin, async (req, res) => {
+  try {
+    const [rows] = await db.query("SELECT COUNT(*) AS count FROM students");
+    res.json({ count: Number(rows[0]?.count || 0) });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 // Health check endpoint for Render monitoring
 app.get("/health", async (req, res) => {

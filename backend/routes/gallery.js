@@ -3,6 +3,7 @@ const router = express.Router();
 const db = require("../DbConfig/db");
 const createImageUploader = require("../upload/mediaUpload");
 const { persistUploadedFile } = require("../upload/storageHelper");
+const { requireAdmin } = require("../middleware/requireAdmin");
 
 const upload = createImageUploader("gallery", "photo");
 
@@ -61,7 +62,7 @@ router.get("/albums/:id", async (req, res) => {
 });
 
 // POST /gallery/albums
-router.post("/albums", upload.single("cover"), async (req, res) => {
+router.post("/albums", requireAdmin, upload.single("cover"), async (req, res) => {
   try {
     const {
       title,
@@ -107,7 +108,7 @@ router.post("/albums", upload.single("cover"), async (req, res) => {
 });
 
 // DELETE /gallery/albums/:id
-router.delete("/albums/:id", async (req, res) => {
+router.delete("/albums/:id", requireAdmin, async (req, res) => {
   try {
     const [result] = await db.query(
       "DELETE FROM gallery_albums WHERE id = ?",
@@ -160,7 +161,7 @@ router.get("/photos", async (req, res) => {
 });
 
 // POST /gallery/photos (supports up to 10 photos in "photos" field or single "photo")
-router.post("/photos", upload.array("photos", 12), async (req, res) => {
+router.post("/photos", requireAdmin, upload.array("photos", 12), async (req, res) => {
   try {
     const files = req.files || [];
     if (files.length === 0) {
@@ -205,7 +206,7 @@ router.post("/photos", upload.array("photos", 12), async (req, res) => {
 });
 
 // DELETE /gallery/photos/:id
-router.delete("/photos/:id", async (req, res) => {
+router.delete("/photos/:id", requireAdmin, async (req, res) => {
   try {
     const [result] = await db.query(
       "DELETE FROM gallery_photos WHERE id = ?",

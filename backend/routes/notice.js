@@ -3,8 +3,9 @@ const router = express.Router();
 // const Notice = require("../model/Notice");
 const upload = require("../upload/noticeUpload");
 const { persistUploadedFile } = require("../upload/storageHelper");
+const { requireAdmin } = require("../middleware/requireAdmin");
 const db = require("../DbConfig/db")
-router.post("/", upload.single("pdf"), async (req, res) => {
+router.post("/", requireAdmin, upload.single("pdf"), async (req, res) => {
   try {
     const { title, description } = req.body;
 
@@ -47,7 +48,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAdmin, async (req, res) => {
   try {
     const [result] = await db.query("DELETE FROM notices WHERE id = ?", [
       req.params.id,

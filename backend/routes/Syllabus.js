@@ -4,10 +4,11 @@ const express = require("express");
 const router = express.Router();
 const upload = require("../upload/syllabusUpload");
 const { persistUploadedFile } = require("../upload/storageHelper");
+const { requireAdmin } = require("../middleware/requireAdmin");
 const db = require("../DbConfig/db"); // mysql pool
 
 // CREATE SYLLABUS
-router.post("/", upload.single("pdf"), async (req, res) => {
+router.post("/", requireAdmin, upload.single("pdf"), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: "PDF not uploaded" });
@@ -68,7 +69,7 @@ router.get("/:branchName", async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAdmin, async (req, res) => {
   try {
     const [result] = await db.query("DELETE FROM syllabus WHERE id = ?", [
       req.params.id,

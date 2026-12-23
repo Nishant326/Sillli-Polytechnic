@@ -3,6 +3,12 @@ const router = express.Router();
 const db = require("../DbConfig/db");
 const createImageUploader = require("../upload/mediaUpload");
 const { persistUploadedFile } = require("../upload/storageHelper");
+const jwt = require("jsonwebtoken");
+const {
+  requireAdmin,
+  extractAdminToken,
+  getJwtSecret,
+} = require("../middleware/requireAdmin");
 
 const upload = createImageUploader("alumni", "alumni");
 const VALID_STATUSES = ["Pending", "Approved", "Rejected"];
@@ -88,7 +94,21 @@ router.post("/", upload.single("photo"), async (req, res) => {
       });
     }
 
-    const safeStatus = VALID_STATUSES.includes(status) ? status : "Pending";
+    // Only authenticated admins can bypass Pending approval
+    let isAdminRequest = false;
+    try {
+      const token = extractAdminToken(req);
+      if (token) {
+        const decoded = jwt.verify(token, getJwtSecret());
+        isAdminRequest = Boolean(decoded && decoded.scope === "admin");
+      }
+    } catch {
+      isAdminRequest = false;
+    }
+
+    const safeStatus = isAdminRequest && VALID_STATUSES.includes(status)
+      ? status
+      : "Pending";
     const featuredFlag =
       is_featured === "true" || is_featured === true || is_featured === "1";
     const photoPath = req.file
@@ -134,7 +154,7 @@ router.post("/", upload.single("photo"), async (req, res) => {
 });
 
 // PUT /alumni/:id
-router.put("/:id", upload.single("photo"), async (req, res) => {
+router.put("/:id", requireAdmin, upload.single("photo"), async (req, res) => {
   try {
     const [existingRows] = await db.query("SELECT * FROM alumni WHERE id = ?", [
       req.params.id,
@@ -202,7 +222,7 @@ router.put("/:id", upload.single("photo"), async (req, res) => {
 });
 
 // PATCH /alumni/:id/status
-router.patch("/:id/status", async (req, res) => {
+router.patch("/:id/status", requireAdmin, async (req, res) => {
   try {
     const { status } = req.body;
     if (!VALID_STATUSES.includes(status)) {
@@ -222,7 +242,7 @@ router.patch("/:id/status", async (req, res) => {
 });
 
 // DELETE /alumni/:id
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAdmin, async (req, res) => {
   try {
     const [result] = await db.query("DELETE FROM alumni WHERE id = ?", [
       req.params.id,

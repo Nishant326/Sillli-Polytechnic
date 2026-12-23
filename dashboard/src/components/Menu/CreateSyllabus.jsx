@@ -6,7 +6,7 @@ import {
   ExternalLink,
   RefreshCw,
 } from "lucide-react";
-import axios from "axios";
+import axios from "../../config/axiosClient";
 import { API_BASE_URL, SYLLABUS_BRANCHES, resolveMediaUrl } from "../../lib/constants";
 import { FileUploadZone, UploadProgressBar } from "../ui/FileUploadZone";
 import {

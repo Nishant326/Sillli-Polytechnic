@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const upload = require("../upload/topperupload");
 const { persistUploadedFile } = require("../upload/storageHelper");
+const { requireAdmin } = require("../middleware/requireAdmin");
 const db = require("../DbConfig/db");
 
 // Helper: check if academic_year column exists
@@ -18,7 +19,7 @@ async function hasAcademicYearColumn() {
 }
 
 // ROUTE: Create New Topper (with uniqueness check inside academic group)
-router.post("/", upload.single("image"), async (req, res) => {
+router.post("/", requireAdmin, upload.single("image"), async (req, res) => {
   try {
     const {
       name,
@@ -146,7 +147,7 @@ router.get("/", async (req, res) => {
 });
 
 // ROUTE: Update Topper
-router.put("/:id", upload.single("image"), async (req, res) => {
+router.put("/:id", requireAdmin, upload.single("image"), async (req, res) => {
   try {
     const [existingRows] = await db.query("SELECT * FROM toppers WHERE id = ?", [
       req.params.id,
@@ -214,7 +215,7 @@ router.put("/:id", upload.single("image"), async (req, res) => {
 });
 
 // ROUTE: Delete Topper
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAdmin, async (req, res) => {
   try {
     const [result] = await db.query("DELETE FROM toppers WHERE id = ?", [
       req.params.id,
