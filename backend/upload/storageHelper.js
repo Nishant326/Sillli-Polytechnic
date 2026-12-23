@@ -20,7 +20,7 @@ async function persistUploadedFile(file, { folder, localFolder, isPdf = false })
   }
 
   const diskPath = file.path || path.join(__dirname, "..", "uploads", localFolder, file.filename);
-  const resourceType = isPdf ? "raw" : "image";
+  const resourceType = isPdf ? "auto" : "image";
 
   const uploaded = await uploadToCloudinary(
     diskPath,
