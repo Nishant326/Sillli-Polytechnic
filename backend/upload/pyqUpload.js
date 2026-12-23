@@ -1,13 +1,18 @@
 const multer = require("multer");
 const path = require("path");
+const fs = require("fs");
+
+const uploadDir = path.join(__dirname, "..", "uploads", "pyq");
+fs.mkdirSync(uploadDir, { recursive: true });
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, "uploads/pyq");
+    fs.mkdirSync(uploadDir, { recursive: true });
+    cb(null, uploadDir);
   },
   filename: (req, file, cb) => {
-    const uniqueName =
-      "pyq-" + Date.now() + path.extname(file.originalname);
+    const ext = path.extname(file.originalname || "").toLowerCase() || ".pdf";
+    const uniqueName = "pyq-" + Date.now() + ext;
     cb(null, uniqueName);
   },
 });
