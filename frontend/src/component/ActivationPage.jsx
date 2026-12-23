@@ -47,8 +47,8 @@ const ActivationPage = () => {
       const response = await axios.post(
         API_URL,
         {
-          roll_no: formData.roll_no,
-          email: formData.email,
+          roll_no: formData.roll_no.trim(),
+          email: formData.email.trim(),
           dob: formData.dob,
           password: formData.password,
         },
@@ -65,7 +65,11 @@ const ActivationPage = () => {
     } catch (err) {
       console.error("Activation Error:", err);
       const errorMessage =
-        err.response?.data?.message || "Activation failed. Check your details.";
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        (err.request
+          ? "Cannot reach backend server (check CORS / server URL)."
+          : "Activation failed. Check your details.");
       toast.error(errorMessage);
     } finally {
       setLoading(false);

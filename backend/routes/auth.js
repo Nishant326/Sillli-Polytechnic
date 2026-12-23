@@ -5,35 +5,69 @@ const db = require("../DbConfig/db");
 
 const router = express.Router();
 
+function normalizeDob(dob) {
+  if (!dob) return null;
+  const raw = String(dob).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    return raw;
+  }
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
+  }
+  return parsed.toISOString().slice(0, 10);
+}
+
 router.post("/activate", async (req, res) => {
-  const { roll_no, email, dob, password } = req.body;
+  try {
+    const { roll_no, email, dob, password } = req.body || {};
 
-  // Normalize date (YYYY-MM-DD)
-  const normalizedDob = new Date(dob).toISOString().slice(0, 10);
-  console.log(normalizedDob, roll_no, email, dob, password);
+    const cleanRollNo = String(roll_no || "").trim();
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const normalizedDob = normalizeDob(dob);
 
-  const [rows] = await db.query(
-    `SELECT * FROM students 
-     WHERE roll_no = ? 
-       AND email = ? 
-       AND DATE(dob) = ?`,
-    [roll_no, email, normalizedDob]
-  );
+    if (!cleanRollNo || !cleanEmail || !normalizedDob || !password) {
+      return res.status(400).json({
+        message: "Roll number, email, valid date of birth, and password are required.",
+      });
+    }
 
-  if (rows.length === 0) {
-    return res.status(400).json({
-      message: "Details not matched",
+    if (String(password).length < 6) {
+      return res.status(400).json({
+        message: "Password must be at least 6 characters long.",
+      });
+    }
+
+    const [rows] = await db.query(
+      `SELECT id, roll_no, email, is_activated FROM students
+       WHERE TRIM(roll_no) = ?
+         AND LOWER(TRIM(email)) = ?
+         AND DATE(dob) = ?`,
+      [cleanRollNo, cleanEmail, normalizedDob]
+    );
+
+    if (rows.length === 0) {
+      return res.status(400).json({
+        message:
+          "Details not matched. Please verify your Roll Number, Registered Email, and Date of Birth.",
+      });
+    }
+
+    const student = rows[0];
+    const hash = await bcrypt.hash(String(password), 12);
+
+    await db.query(
+      "UPDATE students SET password = ?, is_activated = true WHERE id = ?",
+      [hash, student.id]
+    );
+
+    return res.status(200).json({ message: "Account activated successfully." });
+  } catch (err) {
+    console.error("Activation error:", err.message);
+    return res.status(500).json({
+      message: "Could not activate account. Please try again later.",
     });
   }
-
-  const hash = await bcrypt.hash(password, 12);
-
-  await db.query(
-    "UPDATE students SET password=?, is_activated=true WHERE roll_no=?",
-    [hash, roll_no]
-  );
-
-  res.json({ message: "Account activated" });
 });
 
 router.post("/login", (req, res, next) => {
@@ -48,7 +82,19 @@ router.post("/login", (req, res, next) => {
 
     req.logIn(user, (err) => {
       if (err) return next(err);
-      return res.json({ message: "Login successful", user });
+      return res.json({
+        message: "Login successful",
+        user: {
+          id: user.id,
+          roll_no: user.roll_no,
+          branch: user.branch,
+          name: user.name,
+          email: user.email,
+          class_id: user.class_id,
+          dob: user.dob,
+          semester: user.semester,
+        },
+      });
     });
   })(req, res, next);
 });
@@ -68,24 +114,27 @@ router.get("/me", (req, res) => {
       email: req.user.email,
       class_id: req.user.class_id,
       dob: req.user.dob,
-      semester: req.user.semester
+      semester: req.user.semester,
     },
   });
 });
 
 router.post("/logout", (req, res) => {
+  const isProd = process.env.NODE_ENV === "production";
   req.logout((err) => {
     if (err) {
       return res.status(500).json({ message: "Logout failed" });
     }
 
     req.session.destroy(() => {
-      res.clearCookie("connect.sid"); // default session cookie name
+      res.clearCookie("connect.sid", {
+        httpOnly: true,
+        secure: isProd,
+        sameSite: isProd ? "none" : "lax",
+      });
       res.json({ message: "Logged out successfully" });
     });
   });
 });
-
-
 
 module.exports = router;
