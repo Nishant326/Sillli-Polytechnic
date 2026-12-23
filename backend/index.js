@@ -35,12 +35,18 @@ const configuredOrigins = (process.env.CLIENT_URL || "")
   .map((o) => o.trim().replace(/\/+$/, ""))
   .filter(Boolean);
 
-const allowedOrigins =
-  configuredOrigins.length > 0
-    ? configuredOrigins
-    : !isProd
-    ? ["http://localhost:5173", "http://localhost:5174"]
-    : [];
+const defaultProdOrigins = [
+  "https://sillli-polytechnic.vercel.app",
+  "https://sillli-polytechnic-vthh.vercel.app",
+];
+
+const allowedOrigins = Array.from(
+  new Set([
+    ...defaultProdOrigins,
+    ...configuredOrigins,
+    ...(!isProd ? ["http://localhost:5173", "http://localhost:5174"] : []),
+  ])
+);
 
 app.use(
   cors({
