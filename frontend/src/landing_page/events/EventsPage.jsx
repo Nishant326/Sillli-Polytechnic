@@ -16,6 +16,7 @@ import {
   EVENT_CATEGORIES,
   EVENT_STATUSES,
   formatDate,
+  resolveMediaUrl,
 } from "../../lib/constants";
 import {
   PageTransition,
@@ -185,9 +186,9 @@ function EventsPage() {
           <StaggerGrid className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filtered.map((ev) => {
               const posterUrl = ev.poster_path
-                ? `${API_BASE_URL}${ev.poster_path}`
+                ? resolveMediaUrl(ev.poster_path)
                 : ev.banner_path
-                ? `${API_BASE_URL}${ev.banner_path}`
+                ? resolveMediaUrl(ev.banner_path)
                 : "";
               return (
                 <StaggerItem key={ev.id}>

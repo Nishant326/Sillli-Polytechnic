@@ -1,4 +1,7 @@
-export const API_BASE_URL = "http://localhost:3000";
+import { API_URL, SOCKET_URL, resolveMediaUrl } from "../config/api";
+
+export const API_BASE_URL = API_URL;
+export { API_URL, SOCKET_URL, resolveMediaUrl };
 
 export const BRANCH_CODES = [
   { code: "CSE", name: "COMPUTER SCIENCE ENGINEERING" },

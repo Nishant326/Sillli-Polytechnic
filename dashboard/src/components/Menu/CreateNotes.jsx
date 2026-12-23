@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { FileText, Send, Loader2, ExternalLink, RefreshCw } from "lucide-react";
 import axios from "axios";
-import { API_BASE_URL, BRANCH_CODES } from "../../lib/constants";
+import { API_BASE_URL, BRANCH_CODES, resolveMediaUrl } from "../../lib/constants";
 import { FileUploadZone, UploadProgressBar } from "../ui/FileUploadZone";
 import {
   PageTransition,
@@ -339,7 +339,7 @@ const CreateNotes = () => {
                       </td>
                       <td className="px-5 py-3.5 text-right">
                         <a
-                          href={`${API_BASE_URL}${item.file_path}`}
+                          href={resolveMediaUrl(item.file_path)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-800 hover:border-neutral-950 hover:bg-neutral-950 hover:text-white"

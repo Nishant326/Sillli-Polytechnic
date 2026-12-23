@@ -13,6 +13,7 @@ import {
   API_BASE_URL,
   deriveNoticeCategory,
   formatDate,
+  resolveMediaUrl,
 } from "../../lib/constants";
 import {
   PageTransition,
@@ -200,7 +201,7 @@ function Hero() {
             <StaggerGrid className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {filtered.map((notice) => {
                 const category = deriveNoticeCategory(notice.title);
-                const pdfLink = `${API_BASE_URL}${notice.pdf_path}`;
+                const pdfLink = resolveMediaUrl(notice.pdf_path);
                 return (
                   <StaggerItem key={notice.id}>
                     <motion.article

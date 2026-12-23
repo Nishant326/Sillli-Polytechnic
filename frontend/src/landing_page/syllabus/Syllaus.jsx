@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import axios from "axios";
 import { motion } from "motion/react";
 import { ArrowLeft, BookOpen, Download, ExternalLink, FileText } from "lucide-react";
-import { API_BASE_URL } from "../../lib/constants";
+import { API_BASE_URL, resolveMediaUrl } from "../../lib/constants";
 import {
   PageTransition,
   StaggerGrid,
@@ -82,7 +82,7 @@ export default function Syllabus() {
         ) : (
           <StaggerGrid className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {syllabusData.map((item) => {
-              const pdfUrl = `${API_BASE_URL}${item.pdf_path}`;
+              const pdfUrl = resolveMediaUrl(item.pdf_path);
               return (
                 <StaggerItem key={item.id}>
                   <motion.div

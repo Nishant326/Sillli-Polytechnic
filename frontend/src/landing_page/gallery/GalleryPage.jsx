@@ -7,6 +7,7 @@ import {
   API_BASE_URL,
   GALLERY_CATEGORIES,
   formatDate,
+  resolveMediaUrl,
 } from "../../lib/constants";
 import {
   PageTransition,
@@ -174,7 +175,7 @@ function GalleryPage() {
                     <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-100">
                       {album.display_cover ? (
                         <img
-                          src={`${API_BASE_URL}${album.display_cover}`}
+                          src={resolveMediaUrl(album.display_cover)}
                           alt={album.title}
                           loading="lazy"
                           className="h-full w-full object-cover grayscale transition-transform duration-500 group-hover:scale-105"
@@ -232,7 +233,7 @@ function GalleryPage() {
               >
                 <div className="relative overflow-hidden bg-neutral-100">
                   <img
-                    src={`${API_BASE_URL}${photo.file_path}`}
+                    src={resolveMediaUrl(photo.file_path)}
                     alt={photo.caption || photo.category}
                     loading="lazy"
                     className="w-full object-cover grayscale transition-transform duration-500 group-hover:scale-105"

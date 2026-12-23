@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const db = require("../DbConfig/db");
 const createImageUploader = require("../upload/mediaUpload");
+const { persistUploadedFile } = require("../upload/storageHelper");
 
 const upload = createImageUploader("alumni", "alumni");
 const VALID_STATUSES = ["Pending", "Approved", "Rejected"];
@@ -90,7 +91,14 @@ router.post("/", upload.single("photo"), async (req, res) => {
     const safeStatus = VALID_STATUSES.includes(status) ? status : "Pending";
     const featuredFlag =
       is_featured === "true" || is_featured === true || is_featured === "1";
-    const photoPath = req.file ? `/uploads/alumni/${req.file.filename}` : null;
+    const photoPath = req.file
+      ? (
+          await persistUploadedFile(req.file, {
+            folder: "alumni",
+            localFolder: "alumni",
+          })
+        ).url
+      : null;
 
     const [result] = await db.query(
       `INSERT INTO alumni
@@ -156,7 +164,12 @@ router.put("/:id", upload.single("photo"), async (req, res) => {
         ? existing.is_featured
         : is_featured === "true" || is_featured === true || is_featured === "1";
     const photoPath = req.file
-      ? `/uploads/alumni/${req.file.filename}`
+      ? (
+          await persistUploadedFile(req.file, {
+            folder: "alumni",
+            localFolder: "alumni",
+          })
+        ).url
       : existing.photo_path;
 
     await db.query(

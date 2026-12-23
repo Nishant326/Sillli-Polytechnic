@@ -18,7 +18,7 @@ import {
   Radio,
   Database,
 } from "lucide-react";
-import { API_BASE_URL, SYLLABUS_BRANCHES, formatDate } from "../lib/constants";
+import { API_BASE_URL, SYLLABUS_BRANCHES, formatDate, resolveMediaUrl } from "../lib/constants";
 import {
   AnimatedCounter,
   PageTransition,
@@ -323,7 +323,7 @@ function AdminDashboard() {
                         </td>
                         <td className="px-5 py-3.5 text-right whitespace-nowrap">
                           <a
-                            href={`${API_BASE_URL}${notice.pdf_path}`}
+                            href={resolveMediaUrl(notice.pdf_path)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-800 transition-colors hover:border-neutral-950 hover:bg-neutral-950 hover:text-white"
@@ -417,7 +417,7 @@ function AdminDashboard() {
               <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5">
                 <span className="inline-flex items-center gap-2 text-neutral-300">
                   <Server className="h-3.5 w-3.5" />
-                  Express API (:3000)
+                  Express API
                 </span>
                 <span className="font-mono text-[10px] uppercase tracking-wider text-white">
                   {apiOnline ? "ONLINE" : "OFFLINE"}

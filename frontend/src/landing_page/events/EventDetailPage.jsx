@@ -9,7 +9,7 @@ import {
   Images,
   MapPin,
 } from "lucide-react";
-import { API_BASE_URL, formatDate } from "../../lib/constants";
+import { API_BASE_URL, formatDate, resolveMediaUrl } from "../../lib/constants";
 import {
   PageTransition,
   SkeletonCard,
@@ -61,9 +61,9 @@ function EventDetailPage() {
   }
 
   const bannerUrl = event.banner_path
-    ? `${API_BASE_URL}${event.banner_path}`
+    ? resolveMediaUrl(event.banner_path)
     : event.poster_path
-    ? `${API_BASE_URL}${event.poster_path}`
+    ? resolveMediaUrl(event.poster_path)
     : "";
 
   return (

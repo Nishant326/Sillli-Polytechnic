@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronLeft, ChevronRight, X, Calendar } from "lucide-react";
-import { API_BASE_URL, formatDate } from "../../lib/constants";
+import { resolveMediaUrl, formatDate } from "../../lib/constants";
 
 export function ImageLightbox({ photos = [], index = null, onClose, onNavigate }) {
   const isOpen = index !== null && photos[index] !== undefined;
@@ -71,7 +71,7 @@ export function ImageLightbox({ photos = [], index = null, onClose, onNavigate }
             className="flex max-h-[88vh] max-w-5xl flex-col items-center"
           >
             <img
-              src={`${API_BASE_URL}${current.file_path}`}
+              src={resolveMediaUrl(current.file_path)}
               alt={current.caption || current.category || "Gallery photo"}
               className="max-h-[75vh] w-auto rounded-2xl object-contain shadow-2xl"
             />

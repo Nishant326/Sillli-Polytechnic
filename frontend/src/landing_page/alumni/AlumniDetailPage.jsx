@@ -10,7 +10,7 @@ import {
   MapPin,
   Users,
 } from "lucide-react";
-import { API_BASE_URL } from "../../lib/constants";
+import { API_BASE_URL, resolveMediaUrl } from "../../lib/constants";
 import {
   PageTransition,
   SkeletonCard,
@@ -82,7 +82,7 @@ function AlumniDetailPage() {
             <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-white text-2xl font-semibold text-neutral-950">
               {profile.photo_path ? (
                 <img
-                  src={`${API_BASE_URL}${profile.photo_path}`}
+                  src={resolveMediaUrl(profile.photo_path)}
                   alt={profile.name}
                   className="h-full w-full object-cover object-top grayscale"
                 />

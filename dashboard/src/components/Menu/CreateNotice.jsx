@@ -9,7 +9,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import axios from "axios";
-import { API_BASE_URL, formatDate } from "../../lib/constants";
+import { API_BASE_URL, formatDate, resolveMediaUrl } from "../../lib/constants";
 import { FileUploadZone, UploadProgressBar } from "../ui/FileUploadZone";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import {
@@ -299,7 +299,7 @@ const CreateNotice = () => {
                       </td>
                       <td className="px-5 py-3.5 text-right whitespace-nowrap">
                         <a
-                          href={`${API_BASE_URL}${item.pdf_path}`}
+                          href={resolveMediaUrl(item.pdf_path)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-800 hover:border-neutral-950 hover:bg-neutral-950 hover:text-white"

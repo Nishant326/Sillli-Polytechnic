@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 // const Notice = require("../model/Notice");
 const upload = require("../upload/noticeUpload");
+const { persistUploadedFile } = require("../upload/storageHelper");
 const db = require("../DbConfig/db")
 router.post("/", upload.single("pdf"), async (req, res) => {
   try {
@@ -11,7 +12,11 @@ router.post("/", upload.single("pdf"), async (req, res) => {
       return res.status(400).json({ error: "PDF not uploaded" });
     }
 
-    const pdfPath = `/uploads/notices/${req.file.filename}`;
+    const { url: pdfPath } = await persistUploadedFile(req.file, {
+      folder: "notices",
+      localFolder: "notices",
+      isPdf: true,
+    });
 
     await db.query(
       "INSERT INTO notices (title, description, pdf_path) VALUES (?, ?, ?)",

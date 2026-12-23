@@ -8,7 +8,7 @@ import {
   Loader2,
   RefreshCw,
 } from "lucide-react";
-import { API_BASE_URL, GALLERY_CATEGORIES } from "../../lib/constants";
+import { API_BASE_URL, GALLERY_CATEGORIES, resolveMediaUrl } from "../../lib/constants";
 import { UploadProgressBar } from "../ui/FileUploadZone";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import {
@@ -365,7 +365,7 @@ function ManageGallery() {
                 className="group relative overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100"
               >
                 <img
-                  src={`${API_BASE_URL}${photo.file_path}`}
+                  src={resolveMediaUrl(photo.file_path)}
                   alt={photo.caption || photo.category}
                   className="aspect-square w-full object-cover grayscale"
                 />

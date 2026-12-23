@@ -9,7 +9,7 @@ import {
   ExternalLink,
   Search,
 } from "lucide-react";
-import { API_BASE_URL } from "../../lib/constants";
+import { API_BASE_URL, resolveMediaUrl } from "../../lib/constants";
 import {
   PageTransition,
   StaggerGrid,
@@ -118,7 +118,7 @@ function Pyq() {
         ) : (
           <StaggerGrid className="overflow-hidden rounded-2xl border border-neutral-200 bg-white divide-y divide-neutral-200">
             {filtered.map((paper) => {
-              const fileUrl = `${API_BASE_URL}${paper.file_path}`;
+              const fileUrl = resolveMediaUrl(paper.file_path);
               return (
                 <StaggerItem key={paper.id}>
                   <motion.div

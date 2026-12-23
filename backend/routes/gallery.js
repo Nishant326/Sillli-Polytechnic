@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const db = require("../DbConfig/db");
 const createImageUploader = require("../upload/mediaUpload");
+const { persistUploadedFile } = require("../upload/storageHelper");
 
 const upload = createImageUploader("gallery", "photo");
 
@@ -74,7 +75,14 @@ router.post("/albums", upload.single("cover"), async (req, res) => {
       return res.status(400).json({ error: "Album title is required." });
     }
 
-    const coverPath = req.file ? `/uploads/gallery/${req.file.filename}` : null;
+    const coverPath = req.file
+      ? (
+          await persistUploadedFile(req.file, {
+            folder: "gallery/albums",
+            localFolder: "gallery",
+          })
+        ).url
+      : null;
     const [result] = await db.query(
       `INSERT INTO gallery_albums (title, category, description, event_id, event_date, cover_path)
        VALUES (?, ?, ?, ?, ?, ?)`,
@@ -168,7 +176,10 @@ router.post("/photos", upload.array("photos", 12), async (req, res) => {
 
     const inserted = [];
     for (const file of files) {
-      const filePath = `/uploads/gallery/${file.filename}`;
+      const { url: filePath } = await persistUploadedFile(file, {
+        folder: "gallery/photos",
+        localFolder: "gallery",
+      });
       const [result] = await db.query(
         `INSERT INTO gallery_photos (album_id, category, caption, photo_date, file_path)
          VALUES (?, ?, ?, ?, ?)`,

@@ -12,6 +12,7 @@ import {
   API_BASE_URL,
   BRANCH_CODES,
   ACADEMIC_YEARS,
+  resolveMediaUrl,
 } from "../../lib/constants";
 import { FileUploadZone, UploadProgressBar } from "../ui/FileUploadZone";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
@@ -367,7 +368,7 @@ const CreateTopper = () => {
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
                           <img
-                            src={`${API_BASE_URL}${t.file_path}`}
+                            src={resolveMediaUrl(t.file_path)}
                             alt={t.name}
                             onError={(e) => {
                               e.currentTarget.style.display = "none";

@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const upload = require("../upload/topperupload");
+const { persistUploadedFile } = require("../upload/storageHelper");
 const db = require("../DbConfig/db");
 
 // Helper: check if academic_year column exists
@@ -61,7 +62,11 @@ router.post("/", upload.single("image"), async (req, res) => {
       });
     }
 
-    const filePath = `/uploads/toppers/${req.file.filename}`;
+    const { url: filePath } = await persistUploadedFile(req.file, {
+      folder: "toppers",
+      localFolder: "toppers",
+      isPdf: false,
+    });
 
     if (withAcadYear) {
       await db.query(
@@ -163,7 +168,13 @@ router.put("/:id", upload.single("image"), async (req, res) => {
         ? String(req.body.academic_year).trim() || null
         : current.academic_year || null;
     const filePath = req.file
-      ? `/uploads/toppers/${req.file.filename}`
+      ? (
+          await persistUploadedFile(req.file, {
+            folder: "toppers",
+            localFolder: "toppers",
+            isPdf: false,
+          })
+        ).url
       : current.file_path;
 
     // Duplicate check excluding current row

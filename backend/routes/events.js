@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const db = require("../DbConfig/db");
 const createImageUploader = require("../upload/mediaUpload");
+const { persistUploadedFile } = require("../upload/storageHelper");
 
 const upload = createImageUploader("events", "event");
 
@@ -90,8 +91,22 @@ router.post(
       const safeStatus = VALID_STATUSES.includes(status) ? status : "Upcoming";
       const posterFile = req.files?.poster?.[0];
       const bannerFile = req.files?.banner?.[0];
-      const posterPath = posterFile ? `/uploads/events/${posterFile.filename}` : null;
-      const bannerPath = bannerFile ? `/uploads/events/${bannerFile.filename}` : null;
+      const posterPath = posterFile
+        ? (
+            await persistUploadedFile(posterFile, {
+              folder: "events",
+              localFolder: "events",
+            })
+          ).url
+        : null;
+      const bannerPath = bannerFile
+        ? (
+            await persistUploadedFile(bannerFile, {
+              folder: "events",
+              localFolder: "events",
+            })
+          ).url
+        : null;
       const featuredFlag = is_featured === "true" || is_featured === true || is_featured === "1";
 
       const [result] = await db.query(
@@ -160,10 +175,20 @@ router.put(
       const posterFile = req.files?.poster?.[0];
       const bannerFile = req.files?.banner?.[0];
       const posterPath = posterFile
-        ? `/uploads/events/${posterFile.filename}`
+        ? (
+            await persistUploadedFile(posterFile, {
+              folder: "events",
+              localFolder: "events",
+            })
+          ).url
         : existing.poster_path;
       const bannerPath = bannerFile
-        ? `/uploads/events/${bannerFile.filename}`
+        ? (
+            await persistUploadedFile(bannerFile, {
+              folder: "events",
+              localFolder: "events",
+            })
+          ).url
         : existing.banner_path;
 
       const featuredFlag =

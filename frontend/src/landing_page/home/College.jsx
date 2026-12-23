@@ -24,6 +24,7 @@ import {
   SYLLABUS_BRANCHES,
   deriveNoticeCategory,
   formatDate,
+  resolveMediaUrl,
 } from "../../lib/constants";
 import {
   Reveal,
@@ -291,7 +292,7 @@ function College() {
           <StaggerGrid className="grid gap-5 md:grid-cols-3">
             {recentNotices.map((notice) => {
               const category = deriveNoticeCategory(notice.title);
-              const pdfLink = `${API_BASE_URL}${notice.pdf_path}`;
+              const pdfLink = resolveMediaUrl(notice.pdf_path);
               return (
                 <StaggerItem key={notice.id}>
                   <article className="group flex h-full flex-col rounded-2xl border border-neutral-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-neutral-950 hover:shadow-[0_14px_34px_-16px_rgba(0,0,0,0.14)]">

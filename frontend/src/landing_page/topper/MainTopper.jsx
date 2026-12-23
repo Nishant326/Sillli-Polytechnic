@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import { Award, Trophy, Search } from "lucide-react";
 import axios from "axios";
 import { motion } from "motion/react";
-import { API_BASE_URL } from "../../lib/constants";
+import { API_BASE_URL, resolveMediaUrl } from "../../lib/constants";
 import {
   PageTransition,
   SkeletonCard,
@@ -293,7 +293,7 @@ function MainTopper() {
                                 >
                                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-neutral-200">
                                     <TopperAvatar
-                                      src={`${API_BASE_URL}${t.file_path}`}
+                                      src={resolveMediaUrl(t.file_path)}
                                       name={t.name}
                                     />
                                     <span

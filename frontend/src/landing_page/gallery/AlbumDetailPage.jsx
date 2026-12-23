@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import axios from "axios";
 import { motion } from "motion/react";
 import { ArrowLeft, Calendar, Images } from "lucide-react";
-import { API_BASE_URL, formatDate } from "../../lib/constants";
+import { API_BASE_URL, formatDate, resolveMediaUrl } from "../../lib/constants";
 import {
   PageTransition,
   SkeletonCard,
@@ -112,7 +112,7 @@ function AlbumDetailPage() {
                 className="group cursor-pointer break-inside-avoid overflow-hidden rounded-2xl border border-neutral-200 bg-white hover:border-neutral-950 hover:shadow-lg"
               >
                 <img
-                  src={`${API_BASE_URL}${photo.file_path}`}
+                  src={resolveMediaUrl(photo.file_path)}
                   alt={photo.caption || album.title}
                   loading="lazy"
                   className="w-full object-cover grayscale transition-transform duration-500 group-hover:scale-105"

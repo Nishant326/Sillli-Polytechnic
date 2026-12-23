@@ -9,7 +9,7 @@ import {
   ExternalLink,
   Search,
 } from "lucide-react";
-import { API_BASE_URL } from "../../lib/constants";
+import { API_BASE_URL, resolveMediaUrl } from "../../lib/constants";
 import {
   PageTransition,
   StaggerGrid,
@@ -117,7 +117,7 @@ function Notes() {
         ) : (
           <StaggerGrid className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filtered.map((note) => {
-              const fileUrl = `${API_BASE_URL}${note.file_path}`;
+              const fileUrl = resolveMediaUrl(note.file_path);
               return (
                 <StaggerItem key={note.id}>
                   <motion.div

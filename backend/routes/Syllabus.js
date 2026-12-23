@@ -3,6 +3,7 @@
 const express = require("express");
 const router = express.Router();
 const upload = require("../upload/syllabusUpload");
+const { persistUploadedFile } = require("../upload/storageHelper");
 const db = require("../DbConfig/db"); // mysql pool
 
 // CREATE SYLLABUS
@@ -20,7 +21,11 @@ router.post("/", upload.single("pdf"), async (req, res) => {
       });
     }
 
-    const pdfPath = `/uploads/syllabus/${req.file.filename}`;
+    const { url: pdfPath } = await persistUploadedFile(req.file, {
+      folder: "syllabus",
+      localFolder: "syllabus",
+      isPdf: true,
+    });
 
     const [result] = await db.query(
       `INSERT INTO syllabus 

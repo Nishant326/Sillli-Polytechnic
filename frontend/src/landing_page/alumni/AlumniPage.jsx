@@ -15,7 +15,7 @@ import {
   Star,
   Loader2,
 } from "lucide-react";
-import { API_BASE_URL, BRANCH_CODES } from "../../lib/constants";
+import { API_BASE_URL, BRANCH_CODES, resolveMediaUrl } from "../../lib/constants";
 import {
   PageTransition,
   SkeletonCard,
@@ -276,7 +276,7 @@ function AlumniPage() {
                     >
                       <div className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-neutral-800">
                         <AlumniAvatar
-                          src={a.photo_path ? `${API_BASE_URL}${a.photo_path}` : ""}
+                          src={a.photo_path ? resolveMediaUrl(a.photo_path) : ""}
                           name={a.name}
                         />
                       </div>
@@ -313,7 +313,7 @@ function AlumniPage() {
                   <div className="flex items-center gap-4">
                     <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100">
                       <AlumniAvatar
-                        src={a.photo_path ? `${API_BASE_URL}${a.photo_path}` : ""}
+                        src={a.photo_path ? resolveMediaUrl(a.photo_path) : ""}
                         name={a.name}
                       />
                     </div>
