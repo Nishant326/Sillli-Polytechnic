@@ -1,6 +1,6 @@
 const express = require("express");
-const bcrypt = require("bcryptjs");
 const db = require("../DbConfig/db");
+const { hashPassword, verifyPassword } = require("../utils/password");
 const { requireAdmin, signAdminToken } = require("../middleware/requireAdmin");
 
 const router = express.Router();
@@ -27,7 +27,7 @@ async function ensureEnvAdmin() {
   );
   if (rows.length > 0) return;
 
-  const hash = await bcrypt.hash(String(envPass), 12);
+  const hash = await hashPassword(envPass);
   await db.query(
     "INSERT INTO admins (name, email, password, role) VALUES (?, ?, ?, 'admin')",
     ["Administrator", envEmail, hash]
@@ -74,7 +74,7 @@ router.post("/setup", async (req, res) => {
         .json({ error: "Password must be at least 6 characters long." });
     }
 
-    const hash = await bcrypt.hash(String(password), 12);
+    const hash = await hashPassword(password);
     const [result] = await db.query(
       "INSERT INTO admins (name, email, password, role) VALUES (?, ?, ?, 'admin')",
       [cleanName, cleanEmail, hash]
@@ -119,7 +119,7 @@ router.post("/login", async (req, res) => {
     }
 
     const row = rows[0];
-    const match = await bcrypt.compare(String(password), row.password);
+    const match = await verifyPassword(password, row.password);
     if (!match) {
       return res.status(401).json({ error: "Invalid email or password." });
     }
@@ -196,7 +196,7 @@ router.post("/admins", requireAdmin, async (req, res) => {
         .json({ error: "An admin account with this email already exists." });
     }
 
-    const hash = await bcrypt.hash(String(password), 12);
+    const hash = await hashPassword(password);
     const [result] = await db.query(
       "INSERT INTO admins (name, email, password, role) VALUES (?, ?, ?, 'admin')",
       [cleanName, cleanEmail, hash]

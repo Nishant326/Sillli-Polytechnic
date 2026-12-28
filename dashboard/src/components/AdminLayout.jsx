@@ -94,12 +94,12 @@ function AdminLayout() {
   };
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#fafafa] text-neutral-950">
+    <div className="flex min-h-dvh w-full bg-[#fafafa] text-neutral-950">
       {/* Desktop Sidebar */}
       <motion.aside
         animate={{ width: collapsed ? 76 : 256 }}
         transition={{ duration: 0.28, ease: EASE_PREMIUM }}
-        className="hidden lg:flex h-full shrink-0 flex-col border-r border-neutral-200 bg-white"
+        className="hidden lg:flex lg:sticky lg:top-0 lg:h-dvh shrink-0 flex-col border-r border-neutral-200 bg-white"
       >
         {/* Brand */}
         <div
@@ -287,9 +287,9 @@ function AdminLayout() {
       </AnimatePresence>
 
       {/* Main Content Area */}
-      <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
+      <div className="flex flex-1 flex-col min-w-0">
         {/* Top Bar */}
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-neutral-200 bg-white/90 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-neutral-200 bg-white/90 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -346,13 +346,13 @@ function AdminLayout() {
           </div>
         </header>
 
-        {/* Scrollable Outlet + Footer */}
-        <main className="flex flex-1 flex-col overflow-y-auto">
+        {/* Content + Footer */}
+        <main className="flex flex-1 flex-col">
           <div className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
             <Outlet />
           </div>
 
-          <footer className="mt-8 border-t border-neutral-200 bg-white px-4 py-5 sm:px-6 lg:px-8">
+          <footer className="mt-auto shrink-0 border-t border-neutral-200 bg-white px-4 py-4 sm:px-6 lg:px-8">
             <div className="mx-auto flex max-w-7xl flex-col gap-3 text-xs text-neutral-500 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2.5">
                 <SilliPolyLogo size={24} />

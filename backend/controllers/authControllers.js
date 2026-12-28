@@ -1,46 +1,49 @@
 require("dotenv").config();
 const jwt = require("jsonwebtoken");
-const bcrypt = require("bcryptjs");
-const connectDB = require("../DbConfig/db");
+const db = require("../DbConfig/db");
+const { verifyPassword } = require("../utils/password");
+const { getJwtSecret } = require("../middleware/requireAdmin");
 
-exports.loginStudent = (req, res) => {
-  const { roll_no, password } = req.body;
+exports.loginStudent = async (req, res) => {
+  try {
+    const { roll_no, password } = req.body || {};
 
-  if (!roll_no || !password) {
-    return res.status(400).json({ message: "All fields required" });
-  }
+    if (!roll_no || !password) {
+      return res.status(400).json({ message: "All fields required" });
+    }
 
-  const db = connectDB();
+    const [rows] = await db.query(
+      `SELECT id, roll_no, name, email, branch, semester, dob, class_id, password, is_activated
+       FROM students WHERE TRIM(roll_no) = ? LIMIT 1`,
+      [String(roll_no).trim()]
+    );
 
-  const sql = "SELECT * FROM students WHERE roll_no = ?";
-  db.query(sql, [roll_no], async (err, result) => {
-    if (err) return res.status(500).json({ error: err.message });
-
-    if (result.length === 0) {
+    if (rows.length === 0) {
       return res.status(401).json({ message: "Student not found" });
     }
 
-    const student = result[0];
-    const match = await bcrypt.compare(password, student.password);
-
+    const student = rows[0];
+    const match = await verifyPassword(password, student.password);
     if (!match) {
       return res.status(401).json({ message: "Invalid password" });
     }
 
-    // First login check
-    if (!student.is_password_changed) {
-      return res.json({
+    if (!student.is_activated) {
+      return res.status(403).json({
         firstLogin: true,
-        studentId: student.id
+        message: "Account not activated",
+        studentId: student.id,
       });
     }
 
     const token = jwt.sign(
-      { id: student.id },
-      process.env.JWT_SECRET,
-      { expiresIn: "1d" }
+      { id: student.id, roll_no: student.roll_no, scope: "student" },
+      getJwtSecret(),
+      { expiresIn: "7d" }
     );
 
-    res.json({ token });
-  });
+    return res.json({ token });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
 };

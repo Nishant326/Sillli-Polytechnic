@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import studentApi, { clearStudentToken } from "../config/axiosClient";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { motion } from "motion/react";
@@ -24,14 +24,15 @@ const Profile = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    axios
-      .get(`${API_BASE_URL}/auth/me`, { withCredentials: true })
+    studentApi
+      .get("/auth/me")
       .then((res) => {
         if (res.status === 200) {
           setUserDetails(res.data.user);
         }
       })
       .catch(() => {
+        clearStudentToken();
         toast.error("Session expired. Please sign in again.");
         navigate("/login");
       })
@@ -40,16 +41,13 @@ const Profile = () => {
 
   const handleLogout = async () => {
     try {
-      await axios.post(
-        `${API_BASE_URL}/auth/logout`,
-        {},
-        { withCredentials: true }
-      );
-      toast.success("Signed out successfully.");
-      navigate("/login");
+      await studentApi.post("/auth/logout", {});
     } catch (err) {
       console.error("Logout error:", err);
-      toast.error("Logout failed. Please try again.");
+    } finally {
+      clearStudentToken();
+      toast.success("Signed out successfully.");
+      navigate("/login");
     }
   };
 

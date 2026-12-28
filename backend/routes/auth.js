@@ -1,7 +1,8 @@
 const express = require("express");
-const bcrypt = require("bcryptjs");
 const passport = require("passport");
 const db = require("../DbConfig/db");
+const { hashPassword } = require("../utils/password");
+const { requireAuth, signStudentToken } = require("../middleware/isAuth");
 
 const router = express.Router();
 
@@ -42,7 +43,8 @@ router.post("/activate", async (req, res) => {
       `SELECT id, roll_no, email, is_activated FROM students
        WHERE TRIM(roll_no) = ?
          AND LOWER(TRIM(email)) = ?
-         AND DATE(dob) = ?`,
+         AND DATE(dob) = ?
+       LIMIT 1`,
       [cleanRollNo, cleanEmail, normalizedDob]
     );
 
@@ -54,7 +56,7 @@ router.post("/activate", async (req, res) => {
     }
 
     const student = rows[0];
-    const hash = await bcrypt.hash(String(password), 12);
+    const hash = await hashPassword(password);
 
     await db.query(
       "UPDATE students SET password = ?, is_activated = true WHERE id = ?",
@@ -80,30 +82,31 @@ router.post("/login", (req, res, next) => {
       });
     }
 
-    req.logIn(user, (err) => {
-      if (err) return next(err);
+    req.logIn(user, (loginErr) => {
+      if (loginErr) return next(loginErr);
+
+      const safeUser = {
+        id: user.id,
+        roll_no: user.roll_no,
+        branch: user.branch,
+        name: user.name,
+        email: user.email,
+        class_id: user.class_id,
+        dob: user.dob,
+        semester: user.semester,
+      };
+      const token = signStudentToken(safeUser);
+
       return res.json({
         message: "Login successful",
-        user: {
-          id: user.id,
-          roll_no: user.roll_no,
-          branch: user.branch,
-          name: user.name,
-          email: user.email,
-          class_id: user.class_id,
-          dob: user.dob,
-          semester: user.semester,
-        },
+        token,
+        user: safeUser,
       });
     });
   })(req, res, next);
 });
 
-router.get("/me", (req, res) => {
-  if (!req.isAuthenticated()) {
-    return res.status(401).json({ authenticated: false });
-  }
-
+router.get("/me", requireAuth, (req, res) => {
   res.json({
     authenticated: true,
     user: {
@@ -126,14 +129,18 @@ router.post("/logout", (req, res) => {
       return res.status(500).json({ message: "Logout failed" });
     }
 
-    req.session.destroy(() => {
-      res.clearCookie("connect.sid", {
-        httpOnly: true,
-        secure: isProd,
-        sameSite: isProd ? "none" : "lax",
+    if (req.session) {
+      req.session.destroy(() => {
+        res.clearCookie("connect.sid", {
+          httpOnly: true,
+          secure: isProd,
+          sameSite: isProd ? "none" : "lax",
+        });
+        res.json({ message: "Logged out successfully" });
       });
+    } else {
       res.json({ message: "Logged out successfully" });
-    });
+    }
   });
 });
 

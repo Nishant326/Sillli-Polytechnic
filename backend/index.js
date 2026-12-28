@@ -18,16 +18,23 @@ const alumniRouter = require("./routes/alumni");
 const adminAuthRouter = require("./routes/adminAuth");
 const studentsAdminRouter = require("./routes/studentsAdmin");
 const { requireAdmin } = require("./middleware/requireAdmin");
+const { securityHeaders, createRateLimiter } = require("./middleware/security");
+const MySQLSessionStore = require("./middleware/mysqlSessionStore");
 const initTables = require("./DbConfig/initTables");
 
 const app = express();
 const isProd = process.env.NODE_ENV === "production";
 const port = Number(process.env.PORT) || 3000;
 
-// Required on Render/reverse proxies so secure cookies work properly
+app.disable("x-powered-by");
+
+// Required on Render/reverse proxies so secure cookies and real client IPs work properly
 if (isProd) {
   app.set("trust proxy", 1);
 }
+
+// Security hardening headers
+app.use(securityHeaders);
 
 // Parse comma-separated allowed client origins from CLIENT_URL
 const configuredOrigins = (process.env.CLIENT_URL || "")
@@ -63,10 +70,28 @@ app.use(
   })
 );
 
+// Rate limiting for concurrent multi-student traffic & brute-force protection
+const generalLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 300,
+  message: "Too many requests from this IP. Please slow down.",
+});
+const authLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  message: "Too many login or activation attempts. Please try again in 15 minutes.",
+});
+
+app.use(generalLimiter);
+app.use("/auth/login", authLimiter);
+app.use("/auth/activate", authLimiter);
+app.use("/admin-auth/login", authLimiter);
+app.use("/admin-auth/setup", authLimiter);
+
 require("./config/passport");
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "2mb" }));
+app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 
 const sessionSecret = process.env.SESSION_SECRET || process.env.SECRET;
 if (!sessionSecret) {
@@ -75,11 +100,19 @@ if (!sessionSecret) {
   );
 }
 
+// Persistent MySQL session store (supports many concurrent students & restarts)
+const sessionStore = new MySQLSessionStore(db, {
+  tableName: "user_sessions",
+  cleanupIntervalMs: 15 * 60 * 1000,
+});
+
 app.use(
   session({
+    store: sessionStore,
     secret: sessionSecret || "insecure-dev-fallback-change-me",
     resave: false,
     saveUninitialized: false,
+    proxy: isProd,
     cookie: {
       httpOnly: true,
       secure: isProd,
@@ -163,8 +196,27 @@ app.use((err, req, res, _next) => {
 initTables();
 
 // Bind to 0.0.0.0 for cloud hosts like Render
-app.listen(port, "0.0.0.0", () => {
+const server = app.listen(port, "0.0.0.0", () => {
   console.log(
     `Server started on 0.0.0.0:${port} (${process.env.NODE_ENV || "development"})`
   );
 });
+
+// Graceful shutdown for zero-downtime Render redeploys
+function shutdown(signal) {
+  console.log(`Received ${signal}. Closing server gracefully...`);
+  sessionStore.stopCleanup();
+  server.close(async () => {
+    try {
+      await db.end();
+      console.log("MySQL pool closed.");
+    } catch (err) {
+      console.error("Error closing MySQL pool:", err.message);
+    }
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 10000).unref();
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));

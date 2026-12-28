@@ -8,8 +8,8 @@
  * Reads DB credentials from backend/.env (DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME).
  */
 require("dotenv").config({ path: require("path").join(__dirname, "..", ".env") });
-const bcrypt = require("bcryptjs");
 const db = require("../DbConfig/db");
+const { hashPassword } = require("../utils/password");
 
 async function main() {
   const name = (process.argv[2] || "").trim();
@@ -45,7 +45,7 @@ async function main() {
       [email]
     );
 
-    const hash = await bcrypt.hash(password, 12);
+    const hash = await hashPassword(password);
 
     if (existing.length > 0) {
       await db.query(

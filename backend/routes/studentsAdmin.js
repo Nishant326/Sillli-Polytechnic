@@ -85,6 +85,63 @@ router.post("/", requireAdmin, async (req, res) => {
   }
 });
 
+// POST /admin/students/bulk (protected) — register multiple students in one batch
+router.post("/bulk", requireAdmin, async (req, res) => {
+  try {
+    const students = Array.isArray(req.body?.students) ? req.body.students : [];
+    if (students.length === 0) {
+      return res.status(400).json({ error: "Provide a non-empty students array." });
+    }
+    if (students.length > 500) {
+      return res.status(400).json({ error: "Maximum 500 students per batch." });
+    }
+
+    const summary = { inserted: 0, skipped: 0, errors: [] };
+
+    for (let i = 0; i < students.length; i++) {
+      const s = students[i] || {};
+      const cleanName = String(s.name || "").trim();
+      const cleanRoll = String(s.roll_no || "").trim();
+      const cleanEmail = String(s.email || "").trim().toLowerCase();
+      const cleanDob = String(s.dob || "").trim().slice(0, 10);
+      const cleanBranch = String(s.branch || "").trim();
+      const semNum = s.semester ? Number(s.semester) : 1;
+
+      if (!cleanName || !cleanRoll || !cleanEmail || !cleanDob || !cleanBranch) {
+        summary.errors.push({ row: i + 1, reason: "Missing required field(s)." });
+        continue;
+      }
+
+      try {
+        const [dup] = await db.query(
+          "SELECT id FROM students WHERE TRIM(roll_no) = ? OR LOWER(TRIM(email)) = ? LIMIT 1",
+          [cleanRoll, cleanEmail]
+        );
+        if (dup.length > 0) {
+          summary.skipped += 1;
+          continue;
+        }
+        await db.query(
+          `INSERT INTO students (name, roll_no, email, dob, branch, semester, class_id, is_activated)
+           VALUES (?, ?, ?, ?, ?, ?, ?, false)`,
+          [cleanName, cleanRoll, cleanEmail, cleanDob, cleanBranch, semNum, s.class_id || null]
+        );
+        summary.inserted += 1;
+      } catch (rowErr) {
+        summary.errors.push({ row: i + 1, reason: rowErr.message });
+      }
+    }
+
+    return res.status(200).json({
+      message: `Processed ${students.length} student(s): ${summary.inserted} added, ${summary.skipped} skipped.`,
+      ...summary,
+    });
+  } catch (err) {
+    console.error("Bulk students error:", err.message);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 // DELETE /admin/students/:id (protected)
 router.delete("/:id", requireAdmin, async (req, res) => {
   try {

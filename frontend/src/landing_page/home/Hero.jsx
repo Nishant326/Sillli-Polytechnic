@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import studentApi from "../../config/axiosClient";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Bell, BookOpen, Award, Sparkles } from "lucide-react";
@@ -17,20 +17,20 @@ const Hero = () => {
   const sectionRef = useRef(null);
 
   useEffect(() => {
-    axios
-      .get(`${API_BASE_URL}/auth/me`, { withCredentials: true })
+    studentApi
+      .get("/auth/me")
       .then((res) => setStudent(res.data?.user || null))
       .catch(() => setStudent(null));
 
-    axios
-      .get(`${API_BASE_URL}/notice`)
+    studentApi
+      .get("/notice")
       .then((res) => {
         if (Array.isArray(res.data)) setNoticeCount(res.data.length);
       })
       .catch(() => setNoticeCount(null));
 
-    axios
-      .get(`${API_BASE_URL}/topper`)
+    studentApi
+      .get("/topper")
       .then((res) => {
         if (Array.isArray(res.data)) setTopperCount(res.data.length);
       })

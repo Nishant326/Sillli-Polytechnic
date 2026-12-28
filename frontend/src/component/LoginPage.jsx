@@ -16,6 +16,7 @@ import {
   Award,
 } from "lucide-react";
 import { API_BASE_URL, SYLLABUS_BRANCHES } from "../lib/constants";
+import { saveStudentToken } from "../config/axiosClient";
 import { EASE_PREMIUM } from "../components/ui/MotionPrimitives";
 
 const LoginPage = () => {
@@ -42,6 +43,9 @@ const LoginPage = () => {
       );
 
       if (response.status === 200) {
+        if (response.data?.token) {
+          saveStudentToken(response.data.token);
+        }
         toast.success("Welcome back to Silli Polytechnic.");
         navigate("/home");
       }

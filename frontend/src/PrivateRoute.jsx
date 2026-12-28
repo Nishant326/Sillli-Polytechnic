@@ -1,9 +1,8 @@
 import { Navigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import studentApi, { clearStudentToken } from "./config/axiosClient";
 import { motion } from "motion/react";
 import { GraduationCap } from "lucide-react";
-import { API_BASE_URL } from "./lib/constants";
 
 const PrivateRoute = ({ children }) => {
   const [loading, setLoading] = useState(true);
@@ -11,10 +10,8 @@ const PrivateRoute = ({ children }) => {
 
   useEffect(() => {
     let active = true;
-    axios
-      .get(`${API_BASE_URL}/auth/me`, {
-        withCredentials: true,
-      })
+    studentApi
+      .get("/auth/me")
       .then(() => {
         if (!active) return;
         setAuthenticated(true);
@@ -22,6 +19,7 @@ const PrivateRoute = ({ children }) => {
       })
       .catch(() => {
         if (!active) return;
+        clearStudentToken();
         setAuthenticated(false);
         setLoading(false);
       });
