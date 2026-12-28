@@ -346,11 +346,61 @@ function AdminLayout() {
           </div>
         </header>
 
-        {/* Scrollable Outlet */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="mx-auto max-w-7xl">
+        {/* Scrollable Outlet + Footer */}
+        <main className="flex flex-1 flex-col overflow-y-auto">
+          <div className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
             <Outlet />
           </div>
+
+          <footer className="mt-8 border-t border-neutral-200 bg-white px-4 py-5 sm:px-6 lg:px-8">
+            <div className="mx-auto flex max-w-7xl flex-col gap-3 text-xs text-neutral-500 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2.5">
+                <SilliPolyLogo size={24} />
+                <span className="font-semibold tracking-tight text-black">
+                  Silli Polytechnic
+                </span>
+                <span className="text-neutral-300">·</span>
+                <span>© {new Date().getFullYear()} Admin Console</span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4">
+                <a
+                  href="https://sillli-polytechnic.vercel.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition-colors hover:text-neutral-950"
+                >
+                  Student Portal ↗
+                </a>
+                <a
+                  href="https://sillipoly.edu.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition-colors hover:text-neutral-950"
+                >
+                  Official Website ↗
+                </a>
+                <NavLink
+                  to="/settings"
+                  className="transition-colors hover:text-neutral-950"
+                >
+                  Settings
+                </NavLink>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-neutral-600">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      apiOnline === true ? "bg-neutral-950" : "bg-neutral-400"
+                    }`}
+                  />
+                  {apiOnline === true
+                    ? "Online"
+                    : apiOnline === false
+                    ? "Offline"
+                    : "Checking"}
+                </span>
+              </div>
+            </div>
+          </footer>
         </main>
       </div>
     </div>
