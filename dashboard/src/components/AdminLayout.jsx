@@ -25,6 +25,7 @@ import apiClient from "../config/axiosClient";
 import { useAuth } from "../context/AuthContext";
 import { EASE_PREMIUM } from "./ui/MotionPrimitives";
 import { ThemeSwitcher } from "./ui/ThemeSwitcher";
+import { SilliPolyLogo } from "./ui/SilliPolyLogo";
 
 const SIDEBAR_ITEMS = [
   { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
@@ -107,9 +108,7 @@ function AdminLayout() {
           }`}
         >
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-neutral-950 text-white">
-              <GraduationCap className="h-[18px] w-[18px]" strokeWidth={2} />
-            </div>
+            <SilliPolyLogo size={36} />
             {!collapsed && (
               <div className="min-w-0 leading-none">
                 <p className="truncate text-sm font-semibold tracking-tight text-neutral-950">
@@ -237,9 +236,7 @@ function AdminLayout() {
             >
               <div className="flex h-16 items-center justify-between border-b border-neutral-200 px-5">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-950 text-white">
-                    <GraduationCap className="h-[18px] w-[18px]" strokeWidth={2} />
-                  </div>
+                  <SilliPolyLogo size={36} />
                   <div className="leading-none">
                     <p className="text-sm font-semibold text-neutral-950">
                       Silli Polytechnic

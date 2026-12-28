@@ -1,7 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, GraduationCap, MapPin } from "lucide-react";
+import { ArrowUpRight, MapPin } from "lucide-react";
 import { SYLLABUS_BRANCHES } from "../lib/constants";
+import { SilliPolyLogo } from "../components/ui/SilliPolyLogo";
 
 function Footer() {
   return (
@@ -11,9 +12,7 @@ function Footer() {
           {/* Brand Column */}
           <div className="lg:col-span-4 space-y-5">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-neutral-950">
-                <GraduationCap className="h-5 w-5" strokeWidth={2} />
-              </div>
+              <SilliPolyLogo size={42} variant="light" />
               <div>
                 <p className="text-base font-semibold tracking-tight text-white">
                   Silli Polytechnic

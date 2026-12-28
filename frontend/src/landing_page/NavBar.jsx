@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom";
 import axios from "axios";
 import { motion, AnimatePresence } from "motion/react";
 import {
-  GraduationCap,
   Menu,
   X,
   User,
@@ -13,6 +12,7 @@ import {
 import { API_BASE_URL } from "../lib/constants";
 import { EASE_PREMIUM } from "../components/ui/MotionPrimitives";
 import { ThemeSwitcher } from "../components/ui/ThemeSwitcher";
+import { SilliPolyLogo } from "../components/ui/SilliPolyLogo";
 
 const NAV_ITEMS = [
   { label: "Home", path: "/home" },
@@ -96,9 +96,7 @@ function Navbar() {
           to="/home"
           className="flex shrink-0 items-center gap-2.5 text-neutral-950 no-underline group"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-950 text-white transition-transform duration-200 group-hover:scale-105">
-            <GraduationCap className="h-[18px] w-[18px]" strokeWidth={2} />
-          </div>
+          <SilliPolyLogo size={38} className="group-hover:scale-105" />
           <div className="flex flex-col leading-none">
             <span className="text-[14px] font-semibold tracking-tight text-black whitespace-nowrap">
               Silli Polytechnic
