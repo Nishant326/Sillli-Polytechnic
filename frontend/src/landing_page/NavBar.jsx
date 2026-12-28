@@ -100,7 +100,7 @@ function Navbar() {
             <GraduationCap className="h-[18px] w-[18px]" strokeWidth={2} />
           </div>
           <div className="flex flex-col leading-none">
-            <span className="text-[14px] font-semibold tracking-[-0.02em] whitespace-nowrap">
+            <span className="text-[14px] font-semibold tracking-tight text-black whitespace-nowrap">
               Silli Polytechnic
             </span>
             <span className="mt-0.5 text-[9.5px] font-medium uppercase tracking-[0.14em] text-neutral-500 whitespace-nowrap">

@@ -1,7 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import { motion } from "motion/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 import {
   ArrowRight,
   ArrowUpRight,
@@ -47,6 +51,32 @@ function College() {
   const [noticesLoading, setNoticesLoading] = useState(true);
   const [noticesError, setNoticesError] = useState(false);
   const [upcomingEvents, setUpcomingEvents] = useState([]);
+  const wrapperRef = useRef(null);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray(".gsap-section-heading").forEach((el) => {
+        gsap.from(el, {
+          y: 22,
+          opacity: 0,
+          duration: 0.65,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 88%",
+            once: true,
+          },
+        });
+      });
+    }, wrapperRef);
+
+    return () => ctx.revert();
+  }, []);
 
   useEffect(() => {
     axios
@@ -103,24 +133,22 @@ function College() {
   ];
 
   return (
-    <div className="bg-white">
+    <div ref={wrapperRef} className="bg-white">
       {/* Quick-Access Shortcuts Bento */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <Reveal>
-          <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-[0.16em] text-neutral-500">
-                Quick Access
-              </p>
-              <h2 className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-neutral-950 sm:text-3xl">
-                Student Workspace
-              </h2>
-            </div>
-            <p className="text-sm text-neutral-500">
-              Jump directly to any academic module.
+        <div className="gsap-section-heading mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-neutral-500">
+              Quick Access
             </p>
+            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-black sm:text-3xl">
+              Student Workspace
+            </h2>
           </div>
-        </Reveal>
+          <p className="text-sm text-neutral-600">
+            Jump directly to any academic module.
+          </p>
+        </div>
 
         <StaggerGrid className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {shortcuts.map((item) => {
@@ -155,22 +183,20 @@ function College() {
       {/* Academic Departments / Syllabus Grid */}
       <section className="border-y border-neutral-200 bg-[#fafafa] py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Reveal>
-            <div className="mb-12 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="font-mono text-xs uppercase tracking-[0.16em] text-neutral-500">
-                  Academic Departments
-                </p>
-                <h2 className="mt-1 text-3xl font-semibold tracking-[-0.03em] text-neutral-950 sm:text-4xl">
-                  Curriculum & Syllabus
-                </h2>
-              </div>
-              <p className="max-w-md text-sm leading-relaxed text-neutral-600">
-                Select any AICTE-approved 3-year diploma discipline to view and
-                download official syllabus PDFs.
+          <div className="gsap-section-heading mb-12 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-neutral-500">
+                Academic Departments
               </p>
+              <h2 className="mt-1 text-3xl font-semibold tracking-tight text-black sm:text-4xl">
+                Curriculum & Syllabus
+              </h2>
             </div>
-          </Reveal>
+            <p className="max-w-md text-sm leading-relaxed text-neutral-600">
+              Select any AICTE-approved 3-year diploma discipline to view and
+              download official syllabus PDFs.
+            </p>
+          </div>
 
           <StaggerGrid className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {SYLLABUS_BRANCHES.map((branch, idx) => {

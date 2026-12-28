@@ -1,22 +1,20 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
-import { motion, useScroll, useTransform } from "motion/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Bell, BookOpen, Award, Sparkles } from "lucide-react";
 import { API_BASE_URL } from "../../lib/constants";
-import { AnimatedCounter, EASE_PREMIUM } from "../../components/ui/MotionPrimitives";
+import { AnimatedCounter } from "../../components/ui/MotionPrimitives";
+import { CollegeMorphMark } from "../../components/ui/CollegeMorphMark";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const Hero = () => {
   const [student, setStudent] = useState(null);
   const [noticeCount, setNoticeCount] = useState(null);
   const [topperCount, setTopperCount] = useState(null);
   const sectionRef = useRef(null);
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-  const imageY = useTransform(scrollYProgress, [0, 1], [0, 48]);
 
   useEffect(() => {
     axios
@@ -39,6 +37,50 @@ const Hero = () => {
       .catch(() => setTopperCount(null));
   }, []);
 
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+      tl.from(".hero-stagger", {
+        y: 26,
+        opacity: 0,
+        duration: 0.72,
+        stagger: 0.08,
+        clearProps: "transform",
+      }).from(
+        ".hero-visual",
+        {
+          y: 24,
+          opacity: 0,
+          scale: 0.97,
+          duration: 0.78,
+          stagger: 0.12,
+          clearProps: "transform",
+        },
+        "-=0.45"
+      );
+
+      // GSAP ScrollTrigger parallax on campus image
+      gsap.to(".hero-campus-img", {
+        y: 36,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   const firstName = student?.name ? student.name.split(" ")[0] : null;
 
   return (
@@ -46,19 +88,14 @@ const Hero = () => {
       ref={sectionRef}
       className="relative overflow-hidden border-b border-neutral-200 bg-white bg-grid-light"
     >
-      <div className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-16 lg:px-8 lg:pt-20">
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 sm:pb-24 sm:pt-14 lg:px-8 lg:pt-16">
         {/* Welcome / Status Pill */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: EASE_PREMIUM }}
-          className="mb-8 flex flex-wrap items-center justify-between gap-4"
-        >
-          <div className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-3.5 py-1.5 text-xs font-medium text-neutral-700 shadow-xs">
+        <div className="hero-stagger mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-3.5 py-1.5 text-xs font-semibold tracking-tight text-black shadow-xs">
             <span className="h-1.5 w-1.5 rounded-full bg-neutral-950" />
             {firstName ? (
               <span>
-                Welcome back, <strong className="text-neutral-950">{firstName}</strong>
+                Welcome back, {firstName}
                 {student?.branch ? ` · ${student.branch}` : ""}
                 {student?.semester ? ` · Sem ${student.semester}` : ""}
               </span>
@@ -67,44 +104,29 @@ const Hero = () => {
             )}
           </div>
 
-          <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">
+          <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-600">
             <Sparkles className="h-3 w-3" />
             AICTE Approved · JUT Ranchi
           </span>
-        </motion.div>
+        </div>
 
         {/* Main Hero Split */}
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.05, ease: EASE_PREMIUM }}
-              className="text-4xl font-semibold tracking-[-0.04em] text-neutral-950 sm:text-5xl lg:text-[62px] lg:leading-[1.03]"
-            >
+            <h1 className="hero-stagger text-4xl font-semibold tracking-tight text-black sm:text-5xl lg:text-[62px] lg:leading-[1.04]">
               Engineering clarity for every semester at Silli Polytechnic.
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.14, ease: EASE_PREMIUM }}
-              className="mt-6 max-w-xl text-base leading-relaxed text-neutral-600 sm:text-lg"
-            >
-              One calm, organized workspace for your official college circulars,
-              branch syllabi, lecture notes, previous year question papers, and
-              academic achievers.
-            </motion.p>
+            <p className="hero-stagger mt-6 max-w-xl text-base leading-relaxed text-neutral-600 sm:text-lg">
+              One focused, modern workspace for official college circulars,
+              branch syllabi, lecture notes, previous year question papers,
+              campus festivals, galleries, and alumni.
+            </p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.22, ease: EASE_PREMIUM }}
-              className="mt-8 flex flex-wrap items-center gap-3"
-            >
+            <div className="hero-stagger mt-8 flex flex-wrap items-center gap-3">
               <Link
                 to="/study_materials"
-                className="group inline-flex h-12 items-center gap-2 rounded-full bg-neutral-950 px-6 text-sm font-medium text-white shadow-sm transition-all hover:bg-neutral-800 active:scale-[0.98]"
+                className="group inline-flex h-12 items-center gap-2 rounded-full bg-neutral-950 px-6 text-sm font-semibold tracking-tight text-white shadow-sm transition-all hover:bg-neutral-800 active:scale-[0.98]"
               >
                 <BookOpen className="h-4 w-4" />
                 Browse Study Materials
@@ -112,94 +134,87 @@ const Hero = () => {
               </Link>
               <Link
                 to="/notice"
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-neutral-300 bg-white px-6 text-sm font-medium text-neutral-900 transition-all hover:border-neutral-950 hover:bg-neutral-50 active:scale-[0.98]"
+                className="inline-flex h-12 items-center gap-2 rounded-full border border-neutral-300 bg-white px-6 text-sm font-semibold tracking-tight text-black transition-all hover:border-neutral-950 hover:bg-neutral-50 active:scale-[0.98]"
               >
                 <Bell className="h-4 w-4" />
                 Latest Notices
               </Link>
-            </motion.div>
+            </div>
 
             {/* Real Metrics Strip */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3, ease: EASE_PREMIUM }}
-              className="mt-12 grid grid-cols-2 gap-6 border-t border-neutral-200 pt-8 sm:grid-cols-4"
-            >
+            <div className="hero-stagger mt-12 grid grid-cols-2 gap-6 border-t border-neutral-200 pt-8 sm:grid-cols-4">
               <div>
-                <p className="font-mono text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">
+                <p className="font-mono text-2xl font-semibold tracking-tight text-black sm:text-3xl">
                   <AnimatedCounter value={5} />
                 </p>
-                <p className="mt-1 text-xs font-medium text-neutral-500">
+                <p className="mt-1 text-xs font-medium text-neutral-600">
                   Departments
                 </p>
               </div>
               <div>
-                <p className="font-mono text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">
+                <p className="font-mono text-2xl font-semibold tracking-tight text-black sm:text-3xl">
                   {noticeCount !== null ? (
                     <AnimatedCounter value={noticeCount} />
                   ) : (
                     "—"
                   )}
                 </p>
-                <p className="mt-1 text-xs font-medium text-neutral-500">
+                <p className="mt-1 text-xs font-medium text-neutral-600">
                   Active Notices
                 </p>
               </div>
               <div>
-                <p className="font-mono text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">
+                <p className="font-mono text-2xl font-semibold tracking-tight text-black sm:text-3xl">
                   {topperCount !== null ? (
                     <AnimatedCounter value={topperCount} />
                   ) : (
                     "—"
                   )}
                 </p>
-                <p className="mt-1 text-xs font-medium text-neutral-500">
+                <p className="mt-1 text-xs font-medium text-neutral-600">
                   Listed Toppers
                 </p>
               </div>
               <div>
-                <p className="font-mono text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl">
+                <p className="font-mono text-2xl font-semibold tracking-tight text-black sm:text-3xl">
                   <AnimatedCounter value={6} />
                 </p>
-                <p className="mt-1 text-xs font-medium text-neutral-500">
+                <p className="mt-1 text-xs font-medium text-neutral-600">
                   Semesters
                 </p>
               </div>
-            </motion.div>
+            </div>
           </div>
 
-          {/* Monochrome Campus Visual Frame */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.12, ease: EASE_PREMIUM }}
-            className="lg:col-span-5"
-          >
-            <div className="relative overflow-hidden rounded-3xl border border-neutral-200 bg-neutral-950 p-2 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.22)]">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-neutral-900">
-                <motion.img
-                  style={{ y: imageY }}
+          {/* Right Column: GSAP MorphSVG Monogram + Campus Frame */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="hero-visual">
+              <CollegeMorphMark compact />
+            </div>
+
+            <div className="hero-visual relative overflow-hidden rounded-3xl border border-neutral-200 bg-neutral-950 p-2 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.22)]">
+              <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-neutral-900">
+                <img
                   src="/media/images/SILLI_POLYTECHNIC-1.avif"
                   alt="Silli Polytechnic Campus"
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
                   }}
-                  className="h-[112%] w-full object-cover grayscale contrast-115"
+                  className="hero-campus-img h-[118%] -mt-[4%] w-full object-cover grayscale contrast-115"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white">
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between text-white">
                   <div>
                     <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-neutral-300">
-                      Campus · Est. Jharkhand
+                      Campus · Jharkhand
                     </p>
-                    <p className="mt-1 text-sm font-semibold">
+                    <p className="mt-0.5 text-sm font-semibold tracking-tight text-white">
                       Silli Polytechnic, Ranchi
                     </p>
                   </div>
                   <Link
                     to="/topper"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-medium text-neutral-950 transition-transform hover:scale-105"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3 text-xs font-semibold tracking-tight text-black transition-transform hover:scale-105"
                   >
                     <Award className="h-3.5 w-3.5" />
                     Toppers
@@ -207,7 +222,7 @@ const Hero = () => {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

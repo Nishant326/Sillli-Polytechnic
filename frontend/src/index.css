@@ -75,6 +75,29 @@
     background-color: var(--sp-accent);
     color: #ffffff;
   }
+
+  /* Crisp black tight typography for headings in B&W theme */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  [data-theme="bw"] h1:not(.text-white),
+  [data-theme="bw"] h2:not(.text-white),
+  [data-theme="bw"] h3:not(.text-white),
+  [data-theme="bw"] h4:not(.text-white) {
+    color: #000000;
+  }
+
+  [data-theme="color"] h1:not(.text-white),
+  [data-theme="color"] h2:not(.text-white),
+  [data-theme="color"] h3:not(.text-white),
+  [data-theme="color"] h4:not(.text-white) {
+    color: #0f172a;
+  }
 }
 
 /* Smooth theme transition for core UI surfaces */
