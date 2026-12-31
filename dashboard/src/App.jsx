@@ -1,6 +1,5 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { MotionConfig } from "motion/react";
-import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedAdminRoute from "./components/ProtectedAdminRoute";
 import AdminLogin from "./components/AdminLogin";
@@ -21,7 +20,6 @@ import AdminSettings from "./components/Menu/AdminSettings";
 
 function App() {
   return (
-    <ThemeProvider>
       <AuthProvider>
         <MotionConfig reducedMotion="user">
           <Routes>
@@ -53,7 +51,6 @@ function App() {
           </Routes>
         </MotionConfig>
       </AuthProvider>
-    </ThemeProvider>
   );
 }
 

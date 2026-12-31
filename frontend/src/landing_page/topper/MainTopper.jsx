@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { Award, Trophy, Search } from "lucide-react";
-import axios from "axios";
+import axios from "../../config/axiosClient";
 import { motion } from "motion/react";
 import { API_BASE_URL, resolveMediaUrl } from "../../lib/constants";
 import {

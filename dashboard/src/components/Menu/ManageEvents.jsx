@@ -140,8 +140,8 @@ function ManageEvents() {
 
       <StatusBanner status={status} onDismiss={() => setStatus(null)} />
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <section className="lg:col-span-5 rounded-2xl border border-neutral-200 bg-white p-6">
+      <div className="grid gap-6 xl:grid-cols-12">
+        <section className="xl:col-span-5 rounded-2xl border border-neutral-200 bg-white p-6">
           <div className="mb-5 flex items-center gap-2.5 border-b border-neutral-100 pb-4">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-950 text-white">
               <Calendar className="h-4 w-4" />
@@ -284,7 +284,7 @@ function ManageEvents() {
           </form>
         </section>
 
-        <section className="lg:col-span-7 flex flex-col rounded-2xl border border-neutral-200 bg-white overflow-hidden">
+        <section className="xl:col-span-7 flex flex-col rounded-2xl border border-neutral-200 bg-white overflow-hidden">
           <div className="flex items-center justify-between border-b border-neutral-200 p-5">
             <div>
               <h3 className="text-sm font-semibold text-neutral-950">

@@ -1,5 +1,5 @@
-import { motion, useInView, useMotionValue, useSpring } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { Children, cloneElement, isValidElement } from "react";
 
 export const EASE_PREMIUM = [0.22, 1, 0.36, 1];
 
@@ -16,70 +16,30 @@ export function PageTransition({ children, className = "" }) {
   );
 }
 
-export function StaggerGrid({ children, className = "", stagger = 0.05 }) {
+export function StaggerGrid({ children, className = "", stagger = 0.065 }) {
+  return (
+    <div className={className}>
+      {Children.map(children, (child, index) =>
+        isValidElement(child) && child.type === StaggerItem
+          ? cloneElement(child, { delay: (index % 4) * stagger })
+          : child
+      )}
+    </div>
+  );
+}
+
+export function StaggerItem({ children, className = "", delay = 0 }) {
+  const reduced = useReducedMotion();
   return (
     <motion.div
-      initial="hidden"
-      animate="show"
-      variants={{
-        hidden: {},
-        show: {
-          transition: { staggerChildren: stagger },
-        },
-      }}
+      initial={reduced ? false : { opacity: 0, y: 26 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -24px 0px" }}
+      transition={{ delay: reduced ? 0 : delay, duration: reduced ? 0 : 0.58, ease: EASE_PREMIUM }}
       className={className}
     >
       {children}
     </motion.div>
-  );
-}
-
-export function StaggerItem({ children, className = "" }) {
-  return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 14 },
-        show: {
-          opacity: 1,
-          y: 0,
-          transition: { duration: 0.42, ease: EASE_PREMIUM },
-        },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-export function AnimatedCounter({ value, suffix = "", className = "" }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, amount: "some" });
-  const numericValue = Number(value);
-  const isValid = value !== null && value !== undefined && Number.isFinite(numericValue);
-  const motionVal = useMotionValue(0);
-  const springVal = useSpring(motionVal, { stiffness: 75, damping: 20 });
-  const [display, setDisplay] = useState(0);
-
-  useEffect(() => {
-    if (inView && isValid) {
-      motionVal.set(numericValue);
-    }
-  }, [inView, isValid, numericValue, motionVal]);
-
-  useEffect(() => {
-    return springVal.on("change", (latest) => {
-      setDisplay(Math.round(latest));
-    });
-  }, [springVal]);
-
-  if (!isValid) return <span className={className}>—</span>;
-
-  return (
-    <span ref={ref} className={className}>
-      {display.toLocaleString()}
-      {suffix}
-    </span>
   );
 }
 

@@ -13,7 +13,6 @@ import {
   User,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { ThemeSwitcher } from "./ui/ThemeSwitcher";
 import { EASE_PREMIUM, StatusBanner } from "./ui/MotionPrimitives";
 
 function AdminLogin() {
@@ -78,7 +77,7 @@ function AdminLogin() {
   return (
     <div className="grid min-h-screen lg:grid-cols-12 bg-white">
       {/* Left Panel */}
-      <section className="relative hidden lg:col-span-6 lg:flex flex-col justify-between overflow-hidden bg-neutral-950 p-12 text-white bg-grid-dark">
+      <section className="staff-login relative hidden lg:col-span-6 lg:flex flex-col justify-between overflow-hidden bg-neutral-950 p-12 text-white bg-grid-dark">
         <div className="relative z-10 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-neutral-950">
@@ -110,12 +109,12 @@ function AdminLogin() {
           <h1 className="text-4xl font-semibold tracking-[-0.03em] leading-[1.1]">
             {isSetupMode
               ? "Create your admin login."
-              : "Manage Silli Polytechnic from one dashboard."}
+              : "Welcome to the staff portal."}
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-neutral-400">
             {isSetupMode
               ? "No admin login has been created yet. Set your email and password once to secure the dashboard."
-              : "Sign in to manage students, notices, syllabus, study notes, PYQs, events, gallery albums, toppers, and alumni."}
+              : "Manage academic records, publish resources and keep students up to date."}
           </p>
         </motion.div>
 
@@ -132,11 +131,8 @@ function AdminLogin() {
               <GraduationCap className="h-5 w-5" />
             </div>
             <span className="text-sm font-semibold text-neutral-950">
-              Staff Dashboard
+              Silli Polytechnic · Staff
             </span>
-          </div>
-          <div className="ml-auto">
-            <ThemeSwitcher idPrefix="admin-login" />
           </div>
         </div>
 

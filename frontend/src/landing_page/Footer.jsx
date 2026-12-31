@@ -6,7 +6,7 @@ import { SilliPolyLogo } from "../components/ui/SilliPolyLogo";
 
 function Footer() {
   return (
-    <footer className="mt-20 border-t border-neutral-900 bg-neutral-950 text-white">
+    <footer className="border-t border-neutral-900 bg-neutral-950 text-white">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-12">
           {/* Brand Column */}

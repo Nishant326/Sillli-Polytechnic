@@ -1,5 +1,5 @@
-import { motion, useInView, useMotionValue, useSpring } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { motion, useInView, useReducedMotion, useMotionValue, useSpring } from "motion/react";
+import { Children, cloneElement, isValidElement, useEffect, useRef, useState } from "react";
 
 export const EASE_PREMIUM = [0.22, 1, 0.36, 1];
 
@@ -37,38 +37,26 @@ export function Reveal({
   );
 }
 
-export function StaggerGrid({ children, className = "", stagger = 0.06 }) {
+export function StaggerGrid({ children, className = "", stagger = 0.065 }) {
   return (
-    <motion.div
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, amount: "some" }}
-      variants={{
-        hidden: {},
-        show: {
-          transition: {
-            staggerChildren: stagger,
-          },
-        },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
+    <div className={className}>
+      {Children.map(children, (child, index) =>
+        isValidElement(child) && child.type === StaggerItem
+          ? cloneElement(child, { delay: (index % 4) * stagger })
+          : child
+      )}
+    </div>
   );
 }
 
-export function StaggerItem({ children, className = "" }) {
+export function StaggerItem({ children, className = "", delay = 0 }) {
+  const reduced = useReducedMotion();
   return (
     <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 18 },
-        show: {
-          opacity: 1,
-          y: 0,
-          transition: { duration: 0.48, ease: EASE_PREMIUM },
-        },
-      }}
+      initial={reduced ? false : { opacity: 0, y: 26 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -24px 0px" }}
+      transition={{ delay: reduced ? 0 : delay, duration: reduced ? 0 : 0.58, ease: EASE_PREMIUM }}
       className={className}
     >
       {children}

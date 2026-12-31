@@ -16,7 +16,8 @@ const VALID_STATUSES = ["Pending", "Approved", "Rejected"];
 // GET /alumni (defaults to Approved only for public; pass ?status=all for admin)
 router.get("/", async (req, res) => {
   try {
-    const { status = "Approved", branch, year, company, search } = req.query;
+    const { branch, year, company, search } = req.query;
+    const status = req.admin ? (req.query.status || "Approved") : "Approved";
     const where = [];
     const params = [];
 
@@ -62,7 +63,7 @@ router.get("/:id", async (req, res) => {
     const [rows] = await db.query("SELECT * FROM alumni WHERE id = ?", [
       req.params.id,
     ]);
-    if (rows.length === 0) {
+    if (!rows.length || (!req.admin && rows[0].status !== "Approved")) {
       return res.status(404).json({ message: "Alumni profile not found" });
     }
     res.status(200).json(rows[0]);
@@ -71,7 +72,7 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// POST /alumni (admin creates Approved; public submissions pass status="Pending")
+// POST /alumni (admin creates Approved; student submissions pass status="Pending")
 router.post("/", upload.single("photo"), async (req, res) => {
   try {
     const {

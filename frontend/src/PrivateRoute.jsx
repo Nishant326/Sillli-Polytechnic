@@ -1,71 +1,43 @@
-import { Navigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-import studentApi, { clearStudentToken } from "./config/axiosClient";
-import { motion } from "motion/react";
-import { GraduationCap } from "lucide-react";
+import { Link, Outlet, useLocation, useOutletContext } from "react-router-dom";
+import { ArrowRight, LockKeyhole } from "lucide-react";
+import { PageTransition } from "./components/ui/MotionPrimitives";
+import Updates from "./landing_page/home/Updates";
 
-const PrivateRoute = ({ children }) => {
-  const [loading, setLoading] = useState(true);
-  const [authenticated, setAuthenticated] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    studentApi
-      .get("/auth/me")
-      .then(() => {
-        if (!active) return;
-        setAuthenticated(true);
-        setLoading(false);
-      })
-      .catch(() => {
-        if (!active) return;
-        clearStudentToken();
-        setAuthenticated(false);
-        setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  if (loading) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-white text-neutral-950">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="flex flex-col items-center gap-5"
-        >
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-neutral-950 text-white shadow-lg">
-            <GraduationCap className="h-6 w-6" strokeWidth={1.75} />
-          </div>
-          <div className="flex flex-col items-center gap-2">
-            <div className="h-1 w-32 overflow-hidden rounded-full bg-neutral-200">
-              <motion.div
-                className="h-full w-1/2 rounded-full bg-neutral-950"
-                animate={{ x: ["-100%", "200%"] }}
-                transition={{
-                  repeat: Infinity,
-                  duration: 1.1,
-                  ease: "easeInOut",
-                }}
-              />
-            </div>
-            <span className="text-xs font-medium tracking-[0.14em] uppercase text-neutral-500">
-              Verifying Session
-            </span>
-          </div>
-        </motion.div>
-      </div>
-    );
-  }
-
-  if (!authenticated) {
-    return <Navigate to="/login" replace />;
-  }
-
-  return children;
+const features = {
+  notice: ["Notice Board", "Read full announcements and download college circulars."],
+  events: ["Campus Events", "See schedules, venues and registration details."],
+  gallery: ["Campus Gallery", "Browse photos and albums from campus events."],
+  alumni: ["Alumni Network", "Explore graduate profiles and share your own story."],
+  topper: ["Student Achievements", "View semester rankings by branch and year."],
+  syllabus: ["Course Syllabus", "View and download your department’s syllabus."],
+  notes: ["Lecture Notes", "Access subject notes by unit and semester."],
+  pyq: ["Previous Year Questions", "Download exam papers for your branch and semester."],
+  profile: ["Student Profile", "View your attendance, internal marks and account details."],
 };
 
-export default PrivateRoute;
+export default function PrivateRoute() {
+  const context = useOutletContext();
+  const { pathname, search } = useLocation();
+  if (context.student) return <Outlet context={context} />;
+  if (context.student === undefined) {
+    return <p role="status" className="py-24 text-center">Checking your session…</p>;
+  }
+
+  const section = pathname.split("/")[1];
+  const [title, description] = features[section];
+  return (
+    <PageTransition className="bg-[var(--sp-canvas)]">
+      <section className="access-preview">
+        <LockKeyhole size={28} />
+        <p className="portal-label">Student access</p>
+        <h1>{title}</h1>
+        <p>{description}</p>
+        <Link to="/login" state={{ from: pathname + search }} className="portal-action">
+          Sign in to continue <ArrowRight size={17} />
+        </Link>
+        <Link to="/home" className="text-sm font-medium underline underline-offset-4">Back to home</Link>
+      </section>
+      {["notice", "events"].includes(section) && <Updates only={section} />}
+    </PageTransition>
+  );
+}

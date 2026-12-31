@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import axios from "axios";
+import axios from "../../config/axiosClient";
 import { motion } from "motion/react";
 import { ArrowLeft, Calendar, Images } from "lucide-react";
 import { API_BASE_URL, formatDate, resolveMediaUrl } from "../../lib/constants";

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import axios from "axios";
+import axios from "../../config/axiosClient";
 import { motion } from "motion/react";
 import {
   Bell,

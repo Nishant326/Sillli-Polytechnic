@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
+import { useAuth } from "../context/AuthContext";
 import { Link } from "react-router-dom";
 import axios from "../config/axiosClient";
 import {
@@ -20,48 +21,32 @@ import {
 } from "lucide-react";
 import { API_BASE_URL, SYLLABUS_BRANCHES, formatDate, resolveMediaUrl } from "../lib/constants";
 import {
-  AnimatedCounter,
   PageTransition,
   StaggerGrid,
   StaggerItem,
   EmptyState,
 } from "./ui/MotionPrimitives";
 
-function StatCard({ title, value, meta, icon: Icon, loading }) {
+function StatCard({ title, value, meta, icon: Icon, loading, to }) {
   return (
-    <div className="group rounded-2xl border border-neutral-200 bg-white p-5 transition-all duration-200 hover:border-neutral-950 hover:shadow-[0_12px_30px_-18px_rgba(0,0,0,0.18)]">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-neutral-500">
-          {title}
-        </p>
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-900 transition-colors group-hover:border-neutral-950 group-hover:bg-neutral-950 group-hover:text-white">
-          <Icon className="h-4 w-4" strokeWidth={1.75} />
-        </div>
-      </div>
-
-      <div className="mt-5">
-        {loading ? (
-          <div className="h-9 w-20 rounded-lg skeleton-shimmer" />
-        ) : (
-          <p className="font-mono text-3xl font-semibold tracking-tight text-neutral-950">
-            {value !== null && value !== undefined ? (
-              <AnimatedCounter value={value} />
-            ) : (
-              "—"
-            )}
-          </p>
-        )}
-        <p className="mt-1.5 text-xs text-neutral-500">{meta}</p>
-      </div>
-    </div>
+    <Link to={to} className="metric">
+      <span className="metric-icon"><Icon size={21} /></span>
+      <ArrowUpRight className="metric-arrow" size={17} />
+      <h3>{title}</h3>
+      {loading ? <div className="h-10 w-20 rounded-lg skeleton-shimmer" /> : (
+        <strong>{value?.toLocaleString("en-IN") ?? "—"}</strong>
+      )}
+      <p>{meta}</p>
+    </Link>
   );
 }
 
 const PAGE_SIZE = 5;
 
 function AdminDashboard() {
+  const { admin } = useAuth();
   const [totalStudents, setTotalStudents] = useState(null);
-  const [studentsStatus, setStudentsStatus] = useState("Checking endpoint...");
+  const [studentsStatus, setStudentsStatus] = useState("Loading…");
   const [notices, setNotices] = useState([]);
   const [topperCount, setTopperCount] = useState(null);
   const [syllabusCount, setSyllabusCount] = useState(null);
@@ -74,6 +59,7 @@ function AdminDashboard() {
 
   const fetchOverview = async () => {
     setLoading(true);
+    setPage(1);
     try {
       await axios.get(`${API_BASE_URL}/`, { timeout: 4000 });
       setApiOnline(true);
@@ -82,12 +68,12 @@ function AdminDashboard() {
     }
 
     // Attempt existing student count endpoint honestly
-    axios
+    await axios
       .get(`${API_BASE_URL}/api/students/count`)
       .then((res) => {
         if (typeof res.data?.count === "number") {
           setTotalStudents(res.data.count);
-          setStudentsStatus("From /api/students/count");
+          setStudentsStatus("Registered accounts");
         } else {
           setTotalStudents(null);
           setStudentsStatus("No count returned");
@@ -95,7 +81,7 @@ function AdminDashboard() {
       })
       .catch(() => {
         setTotalStudents(null);
-        setStudentsStatus("Endpoint not connected");
+        setStudentsStatus("Count unavailable");
       });
 
     // Real notices
@@ -172,36 +158,28 @@ function AdminDashboard() {
     { label: "Publish Notice", desc: "Upload PDF circular", to: "/create-notice", icon: Bell },
     { label: "Upload Syllabus", desc: "Add branch curriculum", to: "/create-syllabus", icon: BookOpen },
     { label: "Add Topper", desc: "Record merit achiever", to: "/create-topper", icon: FileBadge },
-    { label: "Live Monitoring", desc: "AI / IoT stream console", to: "/monitoring", icon: Activity },
+    { label: "Live Monitoring", desc: "View system activity", to: "/monitoring", icon: Activity },
   ];
 
   return (
-    <PageTransition className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <PageTransition className="overview space-y-6">
+      <section className="welcome">
         <div>
-          <h2 className="text-2xl font-semibold tracking-[-0.03em] text-neutral-950 sm:text-3xl">
-            Dashboard Overview
-          </h2>
-          <p className="mt-1 text-sm text-neutral-500">
-            Real-time snapshot of published academic resources and system health.
-          </p>
+          <p>{new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date())}</p>
+          <h2>Welcome back, {admin?.name?.trim().split(" ")[0] || "Admin"}</h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to="/create-notice"><Bell size={16} /> Publish notice</Link>
+            <button onClick={fetchOverview} disabled={loading}>
+              <RefreshCw size={15} className={loading ? "animate-spin" : ""} /> Refresh
+            </button>
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={fetchOverview}
-          className="inline-flex w-fit items-center gap-2 rounded-full border border-neutral-200 bg-white px-4 py-2 text-xs font-medium text-neutral-800 transition-colors hover:border-neutral-950"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-          Refresh Data
-        </button>
-      </div>
-
-      {/* Stat Cards */}
-      <StaggerGrid className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      </section>
+      <StaggerGrid className="metrics grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StaggerItem>
           <StatCard
-            title="Live Students"
+            title="Students"
+            to="/manage-students"
             value={totalStudents}
             meta={studentsStatus}
             icon={Users}
@@ -210,7 +188,8 @@ function AdminDashboard() {
         </StaggerItem>
         <StaggerItem>
           <StatCard
-            title="Active Notices"
+            title="Notices"
+            to="/create-notice"
             value={apiOnline ? notices.length : null}
             meta={apiOnline ? "Published PDF circulars" : "Backend offline"}
             icon={Bell}
@@ -219,7 +198,8 @@ function AdminDashboard() {
         </StaggerItem>
         <StaggerItem>
           <StatCard
-            title="Syllabus Files"
+            title="Syllabi"
+            to="/create-syllabus"
             value={syllabusCount}
             meta="Across 5 departments"
             icon={BookOpen}
@@ -228,7 +208,8 @@ function AdminDashboard() {
         </StaggerItem>
         <StaggerItem>
           <StatCard
-            title="Listed Toppers"
+            title="Toppers"
+            to="/create-topper"
             value={topperCount}
             meta="Academic merit records"
             icon={FileBadge}
@@ -238,33 +219,33 @@ function AdminDashboard() {
       </StaggerGrid>
 
       {/* Main Split Grid */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-6 xl:grid-cols-12">
         {/* Notices Table */}
-        <section className="lg:col-span-8 rounded-2xl border border-neutral-200 bg-white overflow-hidden">
+        <section className="notice-list xl:col-span-8 rounded-2xl border border-neutral-200 bg-white overflow-hidden">
           <div className="flex flex-col gap-3 border-b border-neutral-200 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="text-base font-semibold tracking-tight text-neutral-950">
                 Recent Notices
               </h3>
               <p className="text-xs text-neutral-500">
-                {filteredNotices.length} record{filteredNotices.length === 1 ? "" : "s"} fetched from `/notice`
+                {filteredNotices.length} record{filteredNotices.length === 1 ? "" : "s"}
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <div className="relative">
+              <div className="relative min-w-0 flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
                 <input
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search notices..."
-                  className="h-9 w-44 sm:w-52 rounded-xl border border-neutral-200 bg-neutral-50 pl-9 pr-3 text-xs text-neutral-950 placeholder:text-neutral-400 outline-none focus:border-neutral-950 focus:bg-white"
+                  aria-label="Search notices" placeholder="Search notices…"
+                  className="h-10 w-full sm:w-52 rounded-xl border border-neutral-200 bg-neutral-50 pl-9 pr-3 text-xs text-neutral-950 placeholder:text-neutral-400 outline-none focus:border-neutral-950 focus:bg-white"
                 />
               </div>
               <button
                 type="button"
                 onClick={() => setSortAsc((p) => !p)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-700 hover:border-neutral-950"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-700 hover:border-neutral-950"
                 title="Toggle date sort"
               >
                 <ArrowUpDown className="h-3.5 w-3.5" />
@@ -368,14 +349,11 @@ function AdminDashboard() {
         </section>
 
         {/* Right Column: Quick Actions + System Status */}
-        <div className="lg:col-span-4 space-y-6">
-          <section className="rounded-2xl border border-neutral-200 bg-white p-5">
+        <div className="overview-tools xl:col-span-4 space-y-6">
+          <section className="quick-panel rounded-2xl border border-neutral-200 bg-white p-5">
             <h3 className="text-base font-semibold tracking-tight text-neutral-950">
               Quick Actions
             </h3>
-            <p className="mt-0.5 text-xs text-neutral-500">
-              Jump directly to content workflows.
-            </p>
             <div className="mt-4 space-y-2">
               {quickActions.map((action) => {
                 const Icon = action.icon;
@@ -409,9 +387,6 @@ function AdminDashboard() {
             <h3 className="text-base font-semibold tracking-tight">
               System Status
             </h3>
-            <p className="mt-0.5 text-xs text-neutral-400">
-              Live backend integration checks.
-            </p>
 
             <div className="mt-4 space-y-2.5 text-xs">
               <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5">

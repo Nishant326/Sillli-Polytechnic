@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import axios from "axios";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Menu,
@@ -9,13 +8,12 @@ import {
   Bell,
   ArrowUpRight,
 } from "lucide-react";
-import { API_BASE_URL } from "../lib/constants";
 import { EASE_PREMIUM } from "../components/ui/MotionPrimitives";
-import { ThemeSwitcher } from "../components/ui/ThemeSwitcher";
 import { SilliPolyLogo } from "../components/ui/SilliPolyLogo";
 
 const NAV_ITEMS = [
   { label: "Home", path: "/home" },
+  { label: "About", path: "/about" },
   { label: "Notices", path: "/notice" },
   { label: "Events", path: "/events" },
   { label: "Gallery", path: "/gallery" },
@@ -24,7 +22,7 @@ const NAV_ITEMS = [
   { label: "Alumni", path: "/alumni" },
 ];
 
-function Navbar() {
+function Navbar({ student, latestNotice }) {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -37,25 +35,9 @@ function Navbar() {
   }, []);
 
   useEffect(() => {
-    const checkNewNotices = async () => {
-      try {
-        const res = await axios.get(`${API_BASE_URL}/notice`);
-        if (Array.isArray(res.data) && res.data.length > 0) {
-          const latestNoticeDate = new Date(res.data[0].created_at).getTime();
-          const lastViewed = localStorage.getItem("lastViewedNotices");
-          if (!lastViewed || latestNoticeDate > parseInt(lastViewed, 10)) {
-            setHasNewNotice(true);
-          } else {
-            setHasNewNotice(false);
-          }
-        }
-      } catch (err) {
-        console.error("Failed to check notices", err);
-      }
-    };
-
-    checkNewNotices();
-  }, []);
+    const lastViewed = Number(localStorage.getItem("lastViewedNotices") || 0);
+    setHasNewNotice(Boolean(student && latestNotice && new Date(latestNotice.created_at).getTime() > lastViewed));
+  }, [latestNotice, student]);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -63,6 +45,7 @@ function Navbar() {
 
   const handleNoticeClick = () => {
     setMobileOpen(false);
+    if (!student) return;
     setHasNewNotice(false);
     localStorage.setItem("lastViewedNotices", Date.now().toString());
   };
@@ -84,13 +67,14 @@ function Navbar() {
 
   return (
     <header
+      data-campus={location.pathname === "/home" && !scrolled && !mobileOpen}
       className={`sticky top-0 z-50 w-full transition-all duration-300 ${
         scrolled
           ? "border-b border-neutral-200 bg-white/90 backdrop-blur-md shadow-[0_1px_12px_rgba(0,0,0,0.04)]"
-          : "border-b border-neutral-100 bg-white/80 backdrop-blur-sm"
+          : "border-b border-neutral-100 bg-white backdrop-blur-sm"
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6 lg:px-10">
         {/* Brand */}
         <Link
           to="/home"
@@ -98,18 +82,18 @@ function Navbar() {
         >
           <SilliPolyLogo size={38} className="group-hover:scale-105" />
           <div className="flex flex-col leading-none">
-            <span className="text-[14px] font-semibold tracking-tight text-black whitespace-nowrap">
+            <span className="text-[15px] sm:text-[19px] font-extrabold tracking-[-.045em] text-black whitespace-nowrap">
               Silli Polytechnic
             </span>
-            <span className="mt-0.5 text-[9.5px] font-medium uppercase tracking-[0.14em] text-neutral-500 whitespace-nowrap">
-              Campus Portal
+            <span className="mt-1.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-neutral-500 whitespace-nowrap">
+              Student Portal
             </span>
           </div>
         </Link>
 
         {/* Desktop Nav */}
         <nav
-          className="hidden xl:flex items-center gap-0.5 rounded-full border border-neutral-200 bg-neutral-50/80 p-1"
+          className="hidden xl:flex items-center gap-1"
           aria-label="Main navigation"
         >
           {NAV_ITEMS.map((item) => {
@@ -119,9 +103,8 @@ function Navbar() {
                 key={item.path}
                 to={item.path}
                 onClick={item.path === "/notice" ? handleNoticeClick : undefined}
-                className={`relative rounded-full px-3 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
-                  active
-                    ? "text-white"
+                className={`relative px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
+                  active ? "text-[var(--sp-accent)]"
                     : "text-neutral-600 hover:text-neutral-950"
                 }`}
               >
@@ -130,16 +113,14 @@ function Navbar() {
                     layoutId="nav-active-pill"
                     data-active-tab=""
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 rounded-full bg-neutral-950"
+                    className="absolute bottom-0 left-3 right-3 h-[3px] bg-[#e5a530]"
                   />
                 )}
                 <span className="relative z-10 inline-flex items-center gap-1.5">
                   {item.label}
                   {item.path === "/notice" && hasNewNotice && (
                     <span
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        active ? "bg-white" : "bg-neutral-950 animate-pulse"
-                      }`}
+                      className="h-1.5 w-1.5 rounded-full bg-[#de9134]"
                       aria-label="New notices available"
                     />
                   )}
@@ -151,14 +132,13 @@ function Navbar() {
 
         {/* Right Actions */}
         <div className="flex items-center gap-2 shrink-0">
-          <div className="hidden sm:flex"><ThemeSwitcher idPrefix="nav-desktop" /></div>
 
           <Link
-            to="/profile"
-            className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-neutral-950 bg-neutral-950 px-3.5 py-1.5 text-[12.5px] font-medium text-white transition-all hover:bg-neutral-800 active:scale-[0.98] whitespace-nowrap"
+            to={student ? "/profile" : "/login"}
+            className="inline-flex items-center gap-1.5 rounded-full bg-neutral-950 px-3 sm:px-5 py-2.5 text-sm font-medium text-white transition-all hover:bg-neutral-800 active:scale-[0.98] whitespace-nowrap"
           >
-            <User className="h-3.5 w-3.5" strokeWidth={2} />
-            Profile
+            <User className="hidden sm:block h-3.5 w-3.5" strokeWidth={2} />
+            {student ? "Profile" : "Sign in"}
           </Link>
 
           <button
@@ -183,24 +163,17 @@ function Navbar() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 top-16 z-40 bg-black/25 backdrop-blur-xs xl:hidden"
+              className="fixed inset-0 top-20 z-40 bg-black/25 backdrop-blur-xs xl:hidden"
             />
             <motion.div
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.26, ease: EASE_PREMIUM }}
-              className="absolute left-0 right-0 top-16 z-50 border-b border-neutral-200 bg-white px-4 pb-6 pt-3 shadow-xl xl:hidden"
+              className="absolute left-0 right-0 top-20 max-h-[calc(100dvh-5rem)] overflow-y-auto z-50 border-b border-neutral-200 bg-white px-4 pb-6 pt-3 shadow-xl xl:hidden"
             >
-              <div className="mb-3 flex items-center justify-between border-b border-neutral-100 pb-3 sm:hidden">
-                <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-                  Theme
-                </span>
-                <ThemeSwitcher idPrefix="nav-mobile" />
-              </div>
-
               <nav className="grid gap-1 sm:grid-cols-2" aria-label="Mobile navigation">
-                {[...NAV_ITEMS, { label: "About", path: "/about" }].map((item) => {
+                {NAV_ITEMS.map((item) => {
                   const active = isActive(item.path);
                   return (
                     <Link
@@ -236,12 +209,12 @@ function Navbar() {
 
               <div className="mt-4 flex flex-col gap-2 border-t border-neutral-100 pt-4 sm:flex-row">
                 <Link
-                  to="/profile"
+                  to={student ? "/profile" : "/login"}
                   onClick={() => setMobileOpen(false)}
                   className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-neutral-950 px-4 py-2.5 text-sm font-medium text-white"
                 >
                   <User className="h-4 w-4" />
-                  Student Profile
+                  {student ? "Student Profile" : "Sign in"}
                 </Link>
                 <a
                   href="https://sillipoly.edu.in/"

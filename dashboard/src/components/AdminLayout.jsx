@@ -24,7 +24,6 @@ import { motion, AnimatePresence } from "motion/react";
 import apiClient from "../config/axiosClient";
 import { useAuth } from "../context/AuthContext";
 import { EASE_PREMIUM } from "./ui/MotionPrimitives";
-import { ThemeSwitcher } from "./ui/ThemeSwitcher";
 import { SilliPolyLogo } from "./ui/SilliPolyLogo";
 
 const SIDEBAR_ITEMS = [
@@ -88,6 +87,7 @@ function AdminLayout() {
 
   useEffect(() => {
     setMobileOpen(false);
+    window.scrollTo(0, 0);
   }, [location.pathname]);
 
   const teacher = admin?.role === "teacher";
@@ -98,7 +98,7 @@ function AdminLayout() {
   };
 
   return (
-    <div className="flex min-h-dvh w-full bg-[#fafafa] text-neutral-950">
+    <div className="console-shell flex min-h-dvh w-full text-neutral-950">
       {/* Desktop Sidebar */}
       <motion.aside
         animate={{ width: collapsed ? 76 : 256 }}
@@ -130,7 +130,7 @@ function AdminLayout() {
         <nav className="flex-1 overflow-y-auto px-3 py-5" aria-label="Sidebar">
           {!collapsed && (
             <p className="mb-2 px-3 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
-              Management
+              Workspace
             </p>
           )}
           <ul className="space-y-1">
@@ -236,7 +236,7 @@ function AdminLayout() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ duration: 0.28, ease: EASE_PREMIUM }}
-              className="fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-neutral-200 bg-white shadow-2xl lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[94vw] flex-col border-r border-neutral-200 bg-white shadow-2xl lg:hidden"
             >
               <div className="flex h-16 items-center justify-between border-b border-neutral-200 px-5">
                 <div className="flex items-center gap-2.5">
@@ -285,6 +285,9 @@ function AdminLayout() {
                   })}
                 </ul>
               </nav>
+              <button onClick={handleLogout} className="flex items-center gap-3 border-t p-5 text-sm font-semibold">
+                <LogOut size={18} /> Sign out
+              </button>
             </motion.aside>
           </>
         )}
@@ -328,8 +331,7 @@ function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <ThemeSwitcher idPrefix="admin-topbar" />
-            <div className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs font-medium text-neutral-700">
+            <div className="connection inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs font-medium text-neutral-700">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
                   apiOnline === true
@@ -339,20 +341,23 @@ function AdminLayout() {
                     : "bg-neutral-300 animate-pulse"
                 }`}
               />
-              <span className="hidden sm:inline font-mono text-[11px]">
+              <span className="font-mono text-[11px]">
                 {apiOnline === true
-                  ? "API CONNECTED"
+                  ? "Connected"
                   : apiOnline === false
-                  ? "API OFFLINE"
-                  : "CHECKING..."}
+                  ? "Offline"
+                  : "Checking…"}
               </span>
             </div>
+            <button className="staff-exit" onClick={handleLogout} aria-label="Sign out">
+              <LogOut size={16} /> Sign out
+            </button>
           </div>
         </header>
 
         {/* Content + Footer */}
         <main className="flex flex-1 flex-col">
-          <div className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
+          <div className="console-page mx-auto w-full max-w-[1480px] flex-1 p-4 sm:p-6 xl:p-8">
             {teacher && location.pathname !== "/academics" ? <Navigate to="/academics" replace /> : <Outlet />}
           </div>
 

@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
-import { useTheme } from "../../context/ThemeContext";
 
 gsap.registerPlugin(MorphSVGPlugin);
 
@@ -11,8 +10,7 @@ gsap.registerPlugin(MorphSVGPlugin);
  */
 export function CollegeMorphMark({ className = "", compact = false }) {
   const svgRef = useRef(null);
-  const { theme } = useTheme();
-  const isColor = theme === "color";
+
 
   useEffect(() => {
     const svgEl = svgRef.current;
@@ -66,12 +64,12 @@ export function CollegeMorphMark({ className = "", compact = false }) {
     return () => ctx.revert();
   }, []);
 
-  const grad1Start = isColor ? "#818cf8" : "#404040";
-  const grad1End = isColor ? "#4f46e5" : "#000000";
-  const grad2Start = isColor ? "#2dd4bf" : "#262626";
-  const grad2End = isColor ? "#0f766e" : "#000000";
-  const grad3Start = isColor ? "#6366f1" : "#525252";
-  const grad3End = isColor ? "#1e1b4b" : "#0a0a0a";
+  const grad1Start = "#818cf8";
+  const grad1End = "#4f46e5";
+  const grad2Start = "#2dd4bf";
+  const grad2End = "#0f766e";
+  const grad3Start = "#6366f1";
+  const grad3End = "#1e1b4b";
 
   return (
     <div

@@ -32,7 +32,7 @@ function Hero() {
           <Reveal className="lg:col-span-6 space-y-6">
             <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-neutral-100">
               <img
-                src="/media/images/SILLI_POLYTECHNIC-2.avif"
+                src="/media/images/campus-hills.jpg"
                 alt="Silli Polytechnic Campus"
                 onError={(e) => {
                   e.currentTarget.style.display = "none";

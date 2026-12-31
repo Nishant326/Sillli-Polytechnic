@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import {
   ArrowRight,
@@ -14,6 +14,7 @@ import { BRANCH_CODES } from "../../lib/constants";
 import { EASE_PREMIUM, PageTransition } from "../../components/ui/MotionPrimitives";
 
 function NotesSection() {
+  const { student } = useOutletContext();
   const [formData, setFormData] = useState({
     branch: "",
     semester: "",
@@ -170,7 +171,7 @@ function NotesSection() {
               <div className="flex flex-col gap-3 border-b border-neutral-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-neutral-700">
-                    {formData.branch} · Semester {formData.semester}
+                    {formData.branch} Â· Semester {formData.semester}
                   </span>
                   <h2 className="mt-2 text-2xl font-semibold tracking-tight text-neutral-950">
                     {selectedBranchObj?.name || formData.branch}
@@ -186,6 +187,7 @@ function NotesSection() {
                 </button>
               </div>
 
+              {!student && <p className="text-sm text-neutral-700">Sign in to open lecture notes and exam papers.</p>}
               <div className="grid gap-5 md:grid-cols-2">
                 <Link
                   to={`/notes/${formData.branch}/${formData.semester}`}

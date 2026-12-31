@@ -1,16 +1,14 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { ArrowRight, Lock, Mail, Eye, EyeOff, Loader2 } from "lucide-react";
 import { API_BASE_URL } from "../lib/constants";
 import { saveStudentToken } from "../config/axiosClient";
 import { EASE_PREMIUM } from "../components/ui/MotionPrimitives";
 
-import ChipDiagram from "../components/ui/ChipDiagram";
-import { SilliPolyLogo } from "../components/ui/SilliPolyLogo";
-import { ThemeSwitcher } from "../components/ui/ThemeSwitcher";
+import Hero from "../landing_page/home/Hero";
 
 const LoginPage = () => {
   const [email, setEmail] = useState("");
@@ -19,6 +17,7 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
+  const { state } = useLocation();
   const API_URL = `${API_BASE_URL}/auth/login`;
 
   const handleLogin = async (e) => {
@@ -40,7 +39,7 @@ const LoginPage = () => {
           saveStudentToken(response.data.token);
         }
         toast.success("Welcome back to Silli Polytechnic.");
-        navigate("/home");
+        navigate(state?.from?.match(/^\/(?![\/\\])/) ? state.from : "/home", { replace: true });
       }
     } catch (err) {
       console.error("Login Error:", err);
@@ -54,34 +53,9 @@ const LoginPage = () => {
 
   return (
     <div className="portal-login grid min-h-screen lg:grid-cols-2 bg-white">
-      <section className="login-board bg-grid-dark flex flex-col justify-between text-white">
-        <div className="flex items-center gap-3">
-          <SilliPolyLogo variant="light" size={44} />
-          <div>
-            <p className="text-lg font-semibold tracking-tight">
-              Silli Polytechnic
-            </p>
-            <p className="font-mono text-[11px] uppercase tracking-[.16em]">
-              Ranchi · Jharkhand
-            </p>
-          </div>
-        </div>
-        <ChipDiagram />
-        <div className="hidden lg:block">
-          <h1 className="text-4xl font-semibold tracking-tight text-white">
-            Student portal
-          </h1>
-          <p className="mt-3 max-w-md text-base leading-relaxed">
-            Check your attendance and marks, find course materials and catch up
-            on campus notices.
-          </p>
-        </div>
-      </section>
+      <Hero login />
       <section className="flex flex-col justify-between p-6 sm:p-10 lg:p-14">
-        <div className="flex justify-end">
-          <ThemeSwitcher idPrefix="login" />
-        </div>
-        {/* Form Container */}
+        <Link to="/home" className="text-sm font-semibold text-[var(--sp-accent)]">← Explore campus</Link>
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
@@ -189,14 +163,14 @@ const LoginPage = () => {
 
         {/* Bottom Copyright */}
         <div className="flex items-center justify-between border-t border-neutral-100 pt-5 text-[11px] text-neutral-400">
-          <span>© {new Date().getFullYear()} Silli Polytechnic</span>
+          <span>Â© {new Date().getFullYear()} Silli Polytechnic</span>
           <a
             href="https://sillipoly.edu.in/"
             target="_blank"
             rel="noopener noreferrer"
             className="transition-colors hover:text-neutral-950"
           >
-            sillipoly.edu.in ↗
+            sillipoly.edu.in â†—
           </a>
         </div>
       </section>

@@ -1,6 +1,6 @@
 require("dotenv").config();
 const express = require("express");
-const path = require("path");
+const portal = require("./routes/portal");
 const cors = require("cors");
 const session = require("express-session");
 const passport = require("passport");
@@ -125,27 +125,17 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 
-// Serve legacy local uploads while preserving absolute path handling
-app.get(/^\/uploads\/(.+)/, (req, res) => {
-  const relativePath = req.params[0];
-  const filePath = path.join(__dirname, "uploads", relativePath);
-
-  res.sendFile(filePath, (err) => {
-    if (err) {
-      res.status(404).send("File not found");
-    }
-  });
-});
-
-app.use("/syllabus", syllabusRouter);
-app.use("/notice", noticeRouter);
-app.use("/notes", notesRouter);
-app.use("/pyq", pyqRouter);
-app.use("/topper", topperRouter);
+app.use(portal(db, {
+  syllabus: syllabusRouter,
+  notice: noticeRouter,
+  notes: notesRouter,
+  pyq: pyqRouter,
+  topper: topperRouter,
+  events: eventsRouter,
+  gallery: galleryRouter,
+  alumni: alumniRouter,
+}));
 app.use("/auth", authRouter);
-app.use("/events", eventsRouter);
-app.use("/gallery", galleryRouter);
-app.use("/alumni", alumniRouter);
 app.use("/admin-auth", adminAuthRouter);
 app.use("/admin/students", studentsAdminRouter);
 app.use("/academics", require("./routes/academics"));

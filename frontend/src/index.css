@@ -1,57 +1,43 @@
+@import "@fontsource-variable/plus-jakarta-sans";
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Plus Jakarta Sans Variable", sans-serif;
 
-  --color-ink: #0a0a0a;
-  --color-ink-soft: #171717;
-  --color-canvas: #fafafa;
+  --color-ink: #113d36;
+  --color-ink-soft: #18453c;
+  --color-canvas: #faf9f3;
   --color-surface: #ffffff;
-  --color-line: #e5e5e5;
-  --color-line-strong: #d4d4d4;
+  --color-line: #d9e4dc;
+  --color-line-strong: #b8cfc3;
 }
 
-:root,
-[data-theme="bw"] {
-  --sp-bg: #ffffff;
-  --sp-canvas: #fafafa;
-  --sp-surface: #ffffff;
-  --sp-surface-muted: #f5f5f5;
-  --sp-ink: #0a0a0a;
-  --sp-ink-muted: #525252;
-  --sp-border: #e5e5e5;
-  --sp-accent: #0a0a0a;
-  --sp-accent-2: #262626;
-  --sp-accent-soft: #f5f5f5;
-  --sp-accent-fg: #ffffff;
-  --sp-dark-bg: #0a0a0a;
-}
-
-[data-theme="color"] {
-  --sp-bg: #f4f8fd;
-  --sp-canvas: #eff5fb;
+:root {
+  --sp-bg: #f6f9f8;
+  --sp-canvas: #f3f7f6;
   --sp-surface: #fff;
-  --sp-surface-muted: #f0f6fc;
-  --sp-ink: #0a2342;
-  --sp-ink-muted: #425872;
-  --sp-border: #d3dfed;
-  --sp-accent: #164fde;
-  --sp-accent-2: #087d70;
-  --sp-accent-soft: #e3efff;
+  --sp-surface-muted: #eff5ee;
+  --sp-ink: #102f2c;
+  --sp-ink-muted: #49615f;
+  --sp-border: #dfe9e6;
+  --sp-accent: #00765b;
+  --sp-accent-2: #92580c;
+  --sp-gold: #ffcb56;
+  --sp-accent-soft: #d7f6e9;
   --sp-accent-fg: #fff;
-  --sp-dark-bg: #081f3d;
+  --sp-dark-bg: #074e43;
   --color-neutral-950: var(--sp-ink);
-  --color-neutral-900: #102f52;
-  --color-neutral-800: #173c65;
-  --color-neutral-700: #2d4967;
+  --color-neutral-900: #18453c;
+  --color-neutral-800: #225248;
+  --color-neutral-700: #38594f;
   --color-neutral-600: var(--sp-ink-muted);
-  --color-neutral-500: #526781;
-  --color-neutral-400: #70859d;
-  --color-neutral-300: #b9cbe0;
+  --color-neutral-500: #5a726f;
+  --color-neutral-400: #80968e;
+  --color-neutral-300: #b8cfc3;
   --color-neutral-200: var(--sp-border);
-  --color-neutral-100: #e8f0fa;
-  --color-neutral-50: #f4f8fd;
+  --color-neutral-100: #edf4ec;
+  --color-neutral-50: #f6f9f8;
   --color-black: var(--sp-ink);
   --radius-3xl: 1rem;
   --radius-2xl: .8rem;
@@ -90,7 +76,6 @@
     color: #ffffff;
   }
 
-  /* Crisp black tight typography for headings in B&W theme */
   h1,
   h2,
   h3,
@@ -118,42 +103,51 @@ aside,
     box-shadow 0.25s ease;
 }
 
-[data-theme="color"] .bg-\[\#fafafa\],
-[data-theme="color"] main > div.bg-white {
+:root .bg-\[\#fafafa\],
+:root main > div.bg-white {
   background-color: var(--sp-canvas);
 }
 
-[data-theme="color"] :is(a, button, .theme-switcher-thumb, [data-active-tab]).bg-neutral-950 {
+:root :is(a, button, [data-active-tab]).bg-neutral-950 {
   background-color: var(--sp-accent);
   border-color: var(--sp-accent);
 }
-[data-theme="color"] :is(a, button).bg-neutral-950:hover {
-  background-color: #103cb2;
+:root :is(a, button).bg-neutral-950:hover {
+  background-color: #0c493c;
 }
-[data-theme="color"] :is(.bg-grid-dark, footer.bg-neutral-950) .text-neutral-400,
-[data-theme="color"] .bg-grid-dark .text-neutral-500 {
-  color: #bed3e9;
+:root :is(.bg-grid-dark, footer.bg-neutral-950) .text-neutral-400,
+:root :is(.bg-grid-dark, footer.bg-neutral-950) .text-neutral-500 {
+  color: #cce6d9;
 }
-[data-theme="color"] header {
+:root header {
   border-bottom-color: var(--sp-border);
 }
-[data-theme="color"] img.grayscale { filter: none; }
-[data-theme="color"] .bg-grid-light {
-  background-color: #f3f8ff;
-  background-image: radial-gradient(#cbdaee 1px,transparent 1px);
-  background-size: 22px 22px;
+:root img.grayscale { filter: none; }
+:root .bg-grid-light {
+  background: linear-gradient(110deg, #dbf7ed, #f5faf7 60%, #fff5d8);
+  border-bottom: 1px solid var(--sp-border);
 }
-[data-theme="color"] .bg-grid-dark {
+main h1:not(.campus-title h1), .portal-login h2 {
+  font-family: var(--font-sans);
+  font-weight: 750;
+  letter-spacing: -.035em;
+}
+main .bg-grid-light p.font-mono {
+  color: var(--sp-accent-2);
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+:root .bg-grid-dark {
   background-color: var(--sp-dark-bg);
   background-size: 36px 36px;
 }
-[data-theme="color"] .bg-grid-dark .font-mono { color: #73f9d5; }
-[data-theme="color"] :is(input, select, textarea):focus {
+:root .bg-grid-dark .font-mono { color: #ffd178; }
+:root :is(input, select, textarea):focus {
   border-color: var(--sp-accent);
-  box-shadow: 0 0 0 3px #164fde20;
+  box-shadow: 0 0 0 3px #11645020;
 }
 :is(a,button,summary):focus-visible {
-  outline: 3px solid #3689ef;
+  outline: 3px solid #e9a635;
   outline-offset: 3px;
 }
 button:enabled, summary { cursor: pointer; }
@@ -162,33 +156,15 @@ button:enabled, summary { cursor: pointer; }
 .register-link:hover { border-color: var(--sp-accent); }
 .register-link svg:last-child { transition: transform .2s; }
 .register-link:hover svg:last-child { transform: translateX(3px); }
-[data-theme="color"] details[open] { border-color: var(--sp-accent); }
-[data-theme="color"] main section[aria-label="Current semester"] > div {
+:root details[open] { border-color: var(--sp-accent); }
+:root main section[aria-label="Current semester"] > div {
   border-top: 3px solid var(--sp-accent);
 }
-[data-theme="color"] main section[aria-label="Current semester"] > div:first-child {
+:root main section[aria-label="Current semester"] > div:first-child {
   border-top-color: var(--sp-accent-2);
 }
-.login-board {
-  background-color: var(--sp-dark-bg);
-  padding: clamp(2rem, 4vw, 5rem);
-  gap: 1.5rem;
-}
-.login-board p:not(.font-semibold) { color: #c0d5ec; }
-.chip-diagram { margin: auto; width: min(100%, 660px); }
-.chip-diagram svg { width: 100%; max-height: 48vh; }
-.chip-diagram figcaption { margin: .8rem auto 0; max-width: 340px; }
-.chip-diagram input { accent-color: #74fbd4; height: 32px; }
-.chip-diagram button:hover { color: #74fbd4; }
-[data-theme="bw"] .login-board { filter: grayscale(1); }
 @media (max-width:1023px) {
   .portal-login { grid-template-rows: auto 1fr; }
-  .login-board { padding: 1.1rem 1.5rem; gap: 0; }
-  .chip-diagram svg { max-height: clamp(105px,20vh,205px); }
-  .chip-diagram figcaption { margin-top: 0; }
-}
-@media (max-width:1023px) and (max-height:730px) {
-  .chip-diagram { display:none; }
 }
 
 /* Refined scrollbar */
@@ -202,20 +178,12 @@ button:enabled, summary { cursor: pointer; }
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d4d4d4;
+  background: #b8cfc3;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: #737373;
-}
-
-/* Subtle grid texture for architectural sections */
-.bg-grid-light {
-  background-image:
-    linear-gradient(to right, rgba(10, 10, 10, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(10, 10, 10, 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
 }
 
 .bg-grid-dark {
@@ -241,8 +209,8 @@ button:enabled, summary { cursor: pointer; }
   animation: monochrome-shimmer 1.6s ease-in-out infinite;
 }
 
-[data-theme="color"] .skeleton-shimmer {
-  background: linear-gradient(90deg, #ecf5ff 25%, #dceafa 50%, #ecf5ff 75%);
+:root .skeleton-shimmer {
+  background: linear-gradient(90deg, #edf4ec 25%, #dce9df 50%, #edf4ec 75%);
   background-size: 200% 100%;
 }
 
@@ -252,22 +220,16 @@ button:enabled, summary { cursor: pointer; }
 }
 
 .Toastify__toast {
-  background: #0a0a0a !important;
-  color: #ffffff !important;
-  border: 1px solid #262626 !important;
+  color: var(--sp-ink) !important;
+  border: 1px solid var(--sp-border) !important;
   border-radius: 12px !important;
   box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.25) !important;
   font-size: 13.5px !important;
   font-weight: 500 !important;
 }
 
-[data-theme="color"] .Toastify__toast {
-  background: var(--sp-dark-bg) !important;
-  border-color: var(--sp-accent) !important;
-}
-
 .Toastify__progress-bar {
-  background: #ffffff !important;
+  background: var(--sp-accent) !important;
 }
 
 .Toastify__close-button {
