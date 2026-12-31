@@ -16,6 +16,7 @@ import ManageEvents from "./components/Menu/ManageEvents";
 import ManageGallery from "./components/Menu/ManageGallery";
 import ManageAlumni from "./components/Menu/ManageAlumni";
 import ManageStudents from "./components/Menu/ManageStudents";
+import Academics from "./components/Menu/Academics";
 import AdminSettings from "./components/Menu/AdminSettings";
 
 function App() {
@@ -37,6 +38,7 @@ function App() {
               <Route index element={<AdminDashboard />} />
               <Route path="monitoring" element={<MonitoringDashboard />} />
               <Route path="manage-students" element={<ManageStudents />} />
+              <Route path="academics" element={<Academics />} />
               <Route path="create-notice" element={<CreateNotice />} />
               <Route path="manage-events" element={<ManageEvents />} />
               <Route path="manage-gallery" element={<ManageGallery />} />

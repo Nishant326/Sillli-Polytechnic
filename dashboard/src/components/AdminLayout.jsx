@@ -19,7 +19,7 @@ import {
   Settings,
   GraduationCap as StudentIcon,
 } from "lucide-react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import apiClient from "../config/axiosClient";
 import { useAuth } from "../context/AuthContext";
@@ -30,6 +30,7 @@ import { SilliPolyLogo } from "./ui/SilliPolyLogo";
 const SIDEBAR_ITEMS = [
   { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
   { to: "/monitoring", label: "Monitoring", icon: Activity },
+  { to: "/academics", label: "Attendance & marks", icon: BookOpen },
   { to: "/manage-students", label: "Students", icon: StudentIcon },
   { to: "/create-notice", label: "Notices", icon: Bell },
   { to: "/manage-events", label: "Events", icon: Calendar },
@@ -45,6 +46,7 @@ const SIDEBAR_ITEMS = [
 const PAGE_TITLES = {
   "/": { title: "Overview", section: "Dashboard" },
   "/monitoring": { title: "Live Monitoring", section: "AI / IoT Telemetry" },
+  "/academics": { title: "Attendance & marks", section: "Teaching" },
   "/manage-students": { title: "Students", section: "Directory" },
   "/create-notice": { title: "Notices", section: "Announcements" },
   "/manage-events": { title: "Events & Fests", section: "Campus Life" },
@@ -88,6 +90,8 @@ function AdminLayout() {
     setMobileOpen(false);
   }, [location.pathname]);
 
+  const teacher = admin?.role === "teacher";
+  const items = teacher ? SIDEBAR_ITEMS.filter(item => item.to === "/academics") : SIDEBAR_ITEMS;
   const meta = PAGE_TITLES[location.pathname] || {
     title: "Admin Console",
     section: "Workspace",
@@ -115,7 +119,7 @@ function AdminLayout() {
                   Silli Polytechnic
                 </p>
                 <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-400">
-                  Admin Console
+                  {teacher ? "Teacher Console" : "Admin Console"}
                 </p>
               </div>
             )}
@@ -130,7 +134,7 @@ function AdminLayout() {
             </p>
           )}
           <ul className="space-y-1">
-            {SIDEBAR_ITEMS.map((item) => {
+            {items.map((item) => {
               const Icon = item.icon;
               return (
                 <li key={item.to}>
@@ -242,7 +246,7 @@ function AdminLayout() {
                       Silli Polytechnic
                     </p>
                     <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-400">
-                      Admin Console
+                      {teacher ? "Teacher Console" : "Admin Console"}
                     </p>
                   </div>
                 </div>
@@ -258,7 +262,7 @@ function AdminLayout() {
 
               <nav className="flex-1 overflow-y-auto px-3 py-5">
                 <ul className="space-y-1">
-                  {SIDEBAR_ITEMS.map((item) => {
+                  {items.map((item) => {
                     const Icon = item.icon;
                     return (
                       <li key={item.to}>
@@ -349,7 +353,7 @@ function AdminLayout() {
         {/* Content + Footer */}
         <main className="flex flex-1 flex-col">
           <div className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
-            <Outlet />
+            {teacher && location.pathname !== "/academics" ? <Navigate to="/academics" replace /> : <Outlet />}
           </div>
 
           <footer className="mt-auto shrink-0 border-t border-neutral-200 bg-white px-4 py-4 sm:px-6 lg:px-8">
@@ -360,7 +364,7 @@ function AdminLayout() {
                   Silli Polytechnic
                 </span>
                 <span className="text-neutral-300">·</span>
-                <span>© {new Date().getFullYear()} Admin Console</span>
+                <span>© {new Date().getFullYear()} {teacher ? "Teacher Console" : "Admin Console"}</span>
               </div>
 
               <div className="flex flex-wrap items-center gap-4">
@@ -380,12 +384,16 @@ function AdminLayout() {
                 >
                   Official Website ↗
                 </a>
+                {teacher ? (
+                  <button type="button" onClick={handleLogout}>Sign out</button>
+                ) : (
                 <NavLink
                   to="/settings"
                   className="transition-colors hover:text-neutral-950"
                 >
                   Settings
                 </NavLink>
+                )}
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-neutral-600">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${

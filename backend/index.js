@@ -148,6 +148,7 @@ app.use("/gallery", galleryRouter);
 app.use("/alumni", alumniRouter);
 app.use("/admin-auth", adminAuthRouter);
 app.use("/admin/students", studentsAdminRouter);
+app.use("/academics", require("./routes/academics"));
 
 // Real student count for Admin Overview & Monitoring
 app.get("/api/students/count", requireAdmin, async (req, res) => {

@@ -1,3 +1,4 @@
+import AcademicSummary from "./AcademicSummary";
 import React, { useEffect, useState } from "react";
 import studentApi, { clearStudentToken } from "../config/axiosClient";
 import { Link, useNavigate } from "react-router-dom";
@@ -154,6 +155,8 @@ const Profile = () => {
             </motion.button>
           </div>
         </div>
+
+        <AcademicSummary semester={userDetails.semester} />
 
         {/* Academic Record Details */}
         <div className="rounded-3xl border border-neutral-200 bg-white p-6 sm:p-8">

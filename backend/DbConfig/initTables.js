@@ -102,6 +102,8 @@ async function initTables() {
       console.warn("Could not check/add toppers.academic_year:", colErr.message);
     }
 
+    const schema = require("node:fs").readFileSync(require("node:path").join(__dirname, "academics.sql"), "utf8");
+    await db.query(schema);
     console.log("Extended platform tables verified");
   } catch (err) {
     console.error("Table initialization warning:", err.message);

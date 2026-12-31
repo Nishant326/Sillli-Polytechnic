@@ -89,12 +89,12 @@ function AdminLogin() {
                 Silli Polytechnic
               </p>
               <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-400">
-                Admin Dashboard
+                Staff Dashboard
               </p>
             </div>
           </div>
           <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-neutral-300">
-            Admin Access
+            Staff Access
           </span>
         </div>
 
@@ -120,7 +120,7 @@ function AdminLogin() {
         </motion.div>
 
         <div className="relative z-10 border-t border-white/10 pt-6 font-mono text-[11px] text-neutral-500">
-          Secure Admin Session · Silli Polytechnic
+          Secure Staff Session · Silli Polytechnic
         </div>
       </section>
 
@@ -132,7 +132,7 @@ function AdminLogin() {
               <GraduationCap className="h-5 w-5" />
             </div>
             <span className="text-sm font-semibold text-neutral-950">
-              Admin Dashboard
+              Staff Dashboard
             </span>
           </div>
           <div className="ml-auto">
@@ -150,12 +150,12 @@ function AdminLogin() {
             {isSetupMode ? "First-Time Setup" : "Sign In"}
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-950">
-            {isSetupMode ? "Create Admin Account" : "Admin Login"}
+            {isSetupMode ? "Create Admin Account" : "Staff Login"}
           </h2>
           <p className="mt-1.5 text-xs text-neutral-500">
             {isSetupMode
               ? "Set up your admin email and password to unlock the dashboard."
-              : "Enter your admin email and password to continue."}
+              : "Sign in with your teacher or administrator account."}
           </p>
 
           <div className="mt-5">
@@ -264,7 +264,7 @@ function AdminLogin() {
         </motion.div>
 
         <p className="text-center text-[11px] text-neutral-400">
-          © {new Date().getFullYear()} Silli Polytechnic · Admin Dashboard
+          © {new Date().getFullYear()} Silli Polytechnic · Staff Dashboard
         </p>
       </section>
     </div>

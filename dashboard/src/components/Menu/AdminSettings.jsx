@@ -44,14 +44,14 @@ function AdminSettings() {
     setSubmitting(true);
     setStatus(null);
     try {
-      await apiClient.post("/admin-auth/admins", form);
-      setStatus({ type: "success", message: "Admin account created." });
+      await apiClient.post("/admin-auth/admins", { role: "teacher", ...form });
+      setStatus({ type: "success", message: "Staff account created." });
       setForm({ name: "", email: "", password: "" });
       fetchAdmins();
     } catch (err) {
       setStatus({
         type: "error",
-        message: err.response?.data?.error || "Failed to add admin.",
+        message: err.response?.data?.error || "Failed to add staff account.",
       });
     } finally {
       setSubmitting(false);
@@ -62,13 +62,13 @@ function AdminSettings() {
     if (!deleteTarget) return;
     try {
       await apiClient.delete(`/admin-auth/admins/${deleteTarget.id}`);
-      setStatus({ type: "success", message: "Admin account deleted." });
+      setStatus({ type: "success", message: "Staff account deleted." });
       setDeleteTarget(null);
       fetchAdmins();
     } catch (err) {
       setStatus({
         type: "error",
-        message: err.response?.data?.error || "Could not delete admin.",
+        message: err.response?.data?.error || "Could not delete staff account.",
       });
     }
   };
@@ -81,7 +81,7 @@ function AdminSettings() {
             Admin Settings
           </h2>
           <p className="mt-1 text-sm text-neutral-500">
-            Manage administrator accounts, security, and visual theme preferences.
+            Manage teacher and administrator accounts, security, and visual theme preferences.
           </p>
         </div>
         <button
@@ -117,13 +117,20 @@ function AdminSettings() {
             </div>
             <div>
               <h3 className="text-sm font-semibold text-neutral-950">
-                Add Administrator
+                Add staff account
               </h3>
               <p className="text-xs text-neutral-500">Minimum 6-character password</p>
             </div>
           </div>
 
           <form onSubmit={handleAddAdmin} className="space-y-3.5">
+            <label className="block text-sm">Account type
+              <select className="mt-1 w-full rounded-xl border p-3" value={form.role || "teacher"}
+                onChange={e => setForm({ ...form, role: e.target.value })}>
+                <option value="teacher">Teacher · All classes, attendance and marks</option>
+                <option value="admin">Administrator · Full access</option>
+              </select>
+            </label>
             <input
               type="text"
               required
@@ -159,7 +166,7 @@ function AdminSettings() {
               ) : (
                 <UserPlus className="h-4 w-4" />
               )}
-              Create Admin
+              Create account
             </button>
           </form>
         </section>
@@ -169,7 +176,7 @@ function AdminSettings() {
             <Shield className="h-4 w-4 text-neutral-950" />
             <div>
               <h3 className="text-sm font-semibold text-neutral-950">
-                Active Admin Accounts ({admins.length})
+                Staff accounts ({admins.length})
               </h3>
               <p className="text-xs text-neutral-500">
                 Signed in as {currentAdmin?.email}
@@ -188,7 +195,7 @@ function AdminSettings() {
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-neutral-100 bg-neutral-50/70 font-mono text-[11px] uppercase tracking-[0.08em] text-neutral-500">
-                    <th className="px-5 py-3 font-medium">Admin</th>
+                    <th className="px-5 py-3 font-medium">Staff</th>
                     <th className="px-5 py-3 font-medium">Role</th>
                     <th className="px-5 py-3 font-medium text-right">Action</th>
                   </tr>
@@ -231,9 +238,9 @@ function AdminSettings() {
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title="Delete admin account?"
-        description={`Remove "${deleteTarget?.email}" from administrators?`}
-        confirmLabel="Delete Admin"
+        title="Delete staff account?"
+        description={`Remove "${deleteTarget?.email}" from staff?`}
+        confirmLabel="Delete account"
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
       />

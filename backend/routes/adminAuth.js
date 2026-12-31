@@ -1,7 +1,7 @@
 const express = require("express");
 const db = require("../DbConfig/db");
 const { hashPassword, verifyPassword } = require("../utils/password");
-const { requireAdmin, signAdminToken } = require("../middleware/requireAdmin");
+const { requireAdmin, requireStaff, signAdminToken } = require("../middleware/requireAdmin");
 
 const router = express.Router();
 
@@ -119,6 +119,9 @@ router.post("/login", async (req, res) => {
     }
 
     const row = rows[0];
+    if (!["admin", "teacher"].includes(row.role)) {
+      return res.status(403).json({ error: "Unknown staff role." });
+    }
     const match = await verifyPassword(password, row.password);
     if (!match) {
       return res.status(401).json({ error: "Invalid email or password." });
@@ -128,7 +131,7 @@ router.post("/login", async (req, res) => {
       id: row.id,
       name: row.name,
       email: row.email,
-      role: "admin",
+      role: row.role,
     };
     const token = signAdminToken(admin);
     setAdminCookie(res, token);
@@ -141,7 +144,7 @@ router.post("/login", async (req, res) => {
 });
 
 // Current authenticated admin
-router.get("/me", requireAdmin, (req, res) => {
+router.get("/me", requireStaff, (req, res) => {
   res.json({ authenticated: true, admin: req.admin });
 });
 
@@ -172,6 +175,10 @@ router.get("/admins", requireAdmin, async (req, res) => {
 router.post("/admins", requireAdmin, async (req, res) => {
   try {
     const { name, email, password } = req.body || {};
+    const role = req.body?.role ?? "admin";
+    if (!["teacher", "admin"].includes(role)) {
+      return res.status(400).json({ error: "Unknown staff role." });
+    }
     const cleanName = String(name || "").trim();
     const cleanEmail = String(email || "").trim().toLowerCase();
 
@@ -198,17 +205,17 @@ router.post("/admins", requireAdmin, async (req, res) => {
 
     const hash = await hashPassword(password);
     const [result] = await db.query(
-      "INSERT INTO admins (name, email, password, role) VALUES (?, ?, ?, 'admin')",
-      [cleanName, cleanEmail, hash]
+      "INSERT INTO admins (name, email, password, role) VALUES (?, ?, ?, ?)",
+      [cleanName, cleanEmail, hash, role]
     );
 
     res.status(201).json({
-      message: "Admin account created.",
+      message: "Staff account created.",
       admin: {
         id: result.insertId,
         name: cleanName,
         email: cleanEmail,
-        role: "admin",
+        role,
       },
     });
   } catch (err) {
@@ -228,9 +235,9 @@ router.delete("/admins/:id", requireAdmin, async (req, res) => {
       req.params.id,
     ]);
     if (result.affectedRows === 0) {
-      return res.status(404).json({ error: "Admin account not found." });
+      return res.status(404).json({ error: "Staff account not found." });
     }
-    res.json({ message: "Admin account deleted." });
+    res.json({ message: "Staff account deleted." });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

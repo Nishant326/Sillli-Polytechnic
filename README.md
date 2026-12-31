@@ -293,3 +293,19 @@ SESSION_SECRET=your_session_secret
 Nishant Kumar Rawani
 Computer Science Engineering Student
 ---
+
+## Attendance and internal marks
+
+1. An administrator opens **Settings → Add staff account** in the dashboard and selects **Teacher**. Teachers can view the roster and edit attendance and marks for every branch and semester. They cannot manage accounts or other dashboard content.
+2. Sign in through **Staff Login** and open **Attendance & marks**. Select the branch and semester, then enter the subject. Use consistent subject names.
+3. For attendance, select a date (India time) and period. Mark students present or absent and choose **Save attendance**. The bulk action fills only unmarked rows.
+4. For internal marks, enter an assessment name such as “Internal 1”, set the maximum and choose **Publish marks**. Zero is a recorded score. Blank entries have no score.
+5. To correct entries, reopen the same register using the same subject and date/period or assessment name. Clear a saved value and confirm to remove it. Changing the name opens a different register.
+
+Students can open **Profile** to see their current semester. Refresh an open profile after publication. Attendance is the total present periods divided by all recorded periods, rounded to one decimal percent. Unmarked periods are excluded. Expand a subject for individual dates and periods.
+
+### Deployment
+
+Deploy the API, dashboard and student portal together. The API runs [academics.sql](backend/DbConfig/academics.sql) on startup. The existing MySQL database must have an InnoDB students table with a signed INT primary key named id, and admins.role must accept teacher and admin. If the database uses a different student key type, match student_id to that type before running the migration. Apply the SQL in advance if the runtime database account lacks table creation privileges. Deleting a student also deletes their attendance and marks.
+
+Configure strong JWT_SECRET and SESSION_SECRET values on the server. When checking deployment, use separate test accounts for two students. Record one present and one absent period for the first student, publish 0 out of 20, and verify that the first profile shows 50% and the zero score while the second profile shows neither. Reopen the register and correct the absence. The first student's attendance should become 100% across two periods.
