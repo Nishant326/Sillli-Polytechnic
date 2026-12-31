@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "motion/react";
-import { Contrast, Palette } from "lucide-react";
+import { Contrast, CircuitBoard } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 
 export function ThemeSwitcher({ className = "", idPrefix = "nav" }) {
@@ -8,7 +8,7 @@ export function ThemeSwitcher({ className = "", idPrefix = "nav" }) {
 
   const options = [
     { key: "bw", label: "B&W", icon: Contrast },
-    { key: "color", label: "Colour", icon: Palette },
+    { key: "color", label: "Circuit", icon: CircuitBoard },
   ];
 
   return (

@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 import studentApi from "../../config/axiosClient";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, Bell, BookOpen, Award, Sparkles } from "lucide-react";
-import { API_BASE_URL } from "../../lib/constants";
+import { ArrowRight, Bell, BookOpen, Award, ChartNoAxesColumn } from "lucide-react";
+
 import { AnimatedCounter } from "../../components/ui/MotionPrimitives";
-import { CollegeMorphMark } from "../../components/ui/CollegeMorphMark";
+
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -91,7 +91,7 @@ const Hero = () => {
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 sm:pb-24 sm:pt-14 lg:px-8 lg:pt-16">
         {/* Welcome / Status Pill */}
         <div className="hero-stagger mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-3.5 py-1.5 text-xs font-semibold tracking-tight text-black shadow-xs">
+          <div className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-3.5 py-1.5 text-xs font-semibold tracking-tight text-neutral-950 shadow-xs">
             <span className="h-1.5 w-1.5 rounded-full bg-neutral-950" />
             {firstName ? (
               <span>
@@ -105,7 +105,6 @@ const Hero = () => {
           </div>
 
           <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-600">
-            <Sparkles className="h-3 w-3" />
             AICTE Approved · JUT Ranchi
           </span>
         </div>
@@ -114,19 +113,17 @@ const Hero = () => {
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
             <h1 className="hero-stagger text-4xl font-semibold tracking-tight text-black sm:text-5xl lg:text-[62px] lg:leading-[1.04]">
-              Engineering clarity for every semester at Silli Polytechnic.
+              Silli Polytechnic<br /><span className="text-[var(--sp-accent)]">Student portal</span>
             </h1>
 
             <p className="hero-stagger mt-6 max-w-xl text-base leading-relaxed text-neutral-600 sm:text-lg">
-              One focused, modern workspace for official college circulars,
-              branch syllabi, lecture notes, previous year question papers,
-              campus festivals, galleries, and alumni.
+              Find your semester notes, check exam updates and see what’s happening on campus.
             </p>
 
             <div className="hero-stagger mt-8 flex flex-wrap items-center gap-3">
               <Link
                 to="/study_materials"
-                className="group inline-flex h-12 items-center gap-2 rounded-full bg-neutral-950 px-6 text-sm font-semibold tracking-tight text-white shadow-sm transition-all hover:bg-neutral-800 active:scale-[0.98]"
+                className="group inline-flex h-12 items-center gap-2 rounded-lg bg-neutral-950 px-6 text-sm font-semibold tracking-tight text-white shadow-sm transition-all hover:bg-neutral-800 active:scale-[0.98]"
               >
                 <BookOpen className="h-4 w-4" />
                 Browse Study Materials
@@ -134,7 +131,7 @@ const Hero = () => {
               </Link>
               <Link
                 to="/notice"
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-neutral-300 bg-white px-6 text-sm font-semibold tracking-tight text-black transition-all hover:border-neutral-950 hover:bg-neutral-50 active:scale-[0.98]"
+                className="inline-flex h-12 items-center gap-2 rounded-lg border border-neutral-300 bg-white px-6 text-sm font-semibold tracking-tight text-black transition-all hover:border-neutral-950 hover:bg-neutral-50 active:scale-[0.98]"
               >
                 <Bell className="h-4 w-4" />
                 Latest Notices
@@ -186,13 +183,15 @@ const Hero = () => {
             </div>
           </div>
 
-          {/* Right Column: GSAP MorphSVG Monogram + Campus Frame */}
+          {/* Academic records and campus */}
           <div className="lg:col-span-5 space-y-4">
             <div className="hero-visual">
-              <CollegeMorphMark compact />
+              <Link to="/profile" className="register-link flex items-center gap-3 rounded-xl border border-neutral-200 bg-white p-4 font-semibold">
+                <ChartNoAxesColumn size={21} /> Attendance &amp; internal marks <ArrowRight className="ml-auto" size={18} />
+              </Link>
             </div>
 
-            <div className="hero-visual relative overflow-hidden rounded-3xl border border-neutral-200 bg-neutral-950 p-2 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.22)]">
+            <div className="hero-visual relative overflow-hidden rounded-3xl border border-neutral-200 bg-white p-2">
               <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-neutral-900">
                 <img
                   src="/media/images/SILLI_POLYTECHNIC-1.avif"

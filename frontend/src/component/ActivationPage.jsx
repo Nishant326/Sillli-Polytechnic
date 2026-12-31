@@ -103,7 +103,7 @@ const ActivationPage = () => {
           <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-white/5">
             <ShieldCheck className="h-5 w-5 text-white" strokeWidth={1.75} />
           </div>
-          <h1 className="text-3xl xl:text-4xl font-semibold tracking-[-0.03em] leading-[1.12]">
+          <h1 className="text-white text-3xl xl:text-4xl font-semibold tracking-[-0.03em] leading-[1.12]">
             Verify your student record once to get started.
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-neutral-400">

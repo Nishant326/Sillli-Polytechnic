@@ -127,7 +127,7 @@ const Profile = () => {
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-400">
                   Student Profile
                 </p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
+                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                   {userDetails.name}
                 </h1>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -204,7 +204,7 @@ const Profile = () => {
               Visual Theme
             </h2>
             <p className="mt-0.5 text-xs text-neutral-500">
-              Switch between Premium Black & White and Modern Colourful across the entire portal. Saved automatically.
+              Choose Circuit or black and white. Your choice is saved on this device.
             </p>
           </div>
           <ThemeSwitcher idPrefix="profile-settings" />

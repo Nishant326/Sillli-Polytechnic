@@ -1,18 +1,18 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 
 const ThemeContext = createContext({
-  theme: "bw",
+  theme: "color",
   setTheme: () => {},
   toggleTheme: () => {},
 });
 
-const STORAGE_KEY = "sp-theme";
+const STORAGE_KEY = "sp-portal-theme";
 
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => {
-    if (typeof window === "undefined") return "bw";
+    if (typeof window === "undefined") return "color";
     const saved = localStorage.getItem(STORAGE_KEY);
-    return saved === "color" ? "color" : "bw";
+    return saved === "bw" ? "bw" : "color";
   });
 
   useEffect(() => {

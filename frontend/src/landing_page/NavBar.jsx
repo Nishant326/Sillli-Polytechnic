@@ -128,6 +128,7 @@ function Navbar() {
                 {active && (
                   <motion.span
                     layoutId="nav-active-pill"
+                    data-active-tab=""
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
                     className="absolute inset-0 rounded-full bg-neutral-950"
                   />
@@ -150,7 +151,7 @@ function Navbar() {
 
         {/* Right Actions */}
         <div className="flex items-center gap-2 shrink-0">
-          <ThemeSwitcher className="hidden sm:inline-flex" idPrefix="nav-desktop" />
+          <div className="hidden sm:flex"><ThemeSwitcher idPrefix="nav-desktop" /></div>
 
           <Link
             to="/profile"
